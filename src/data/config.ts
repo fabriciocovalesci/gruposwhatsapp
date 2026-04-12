@@ -8,6 +8,16 @@ export const themeColor = "#25D366"; // WhatsApp Green
 export const unitSystem = "metric";
 export const defaultPaginationSize = 24;
 
+/** Grupos que não entram no sitemap e recebem noindex (links continuam funcionando). */
+export const grupoIdsExcluidosBusca: readonly string[] = [
+	"MWEa9rBiIcbFG7rYBA74",
+];
+
+export function isGrupoExcluidoDaBusca(id: string | undefined): boolean {
+	if (!id) return false;
+	return grupoIdsExcluidosBusca.includes(id);
+}
+
 export const email = {
 	href: "mailto:contato@gruposwhatsapp.online",
 	label: "contato@gruposwhatsapp.online",

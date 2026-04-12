@@ -50,6 +50,13 @@ export const categoriasPorGrupo = [
     ],
   },
   {
+    grupo: 'Política & notícias',
+    items: [
+      { slug: 'politica', label: 'Política' },
+      { slug: 'noticias', label: 'Notícias' },
+    ],
+  },
+  {
     grupo: 'Entretenimento',
     items: [
       { slug: 'games', label: 'Games e Jogos' },
@@ -88,13 +95,11 @@ export const categoriasPorGrupo = [
       { slug: 'receitas', label: 'Receitas' },
       { slug: 'pets', label: 'Pets' },
       { slug: 'moda', label: 'Moda e Beleza' },
-      { slug: 'politica', label: 'Política' },
       { slug: 'religiao', label: 'Religião' },
       { slug: 'amizade', label: 'Amizade' },
       { slug: 'amor-e-romance', label: 'Amor e Romance' },
       { slug: 'namoro', label: 'Namoro' },
       { slug: 'eventos', label: 'Eventos' },
-      { slug: 'noticias', label: 'Notícias' },
       { slug: 'frases', label: 'Frases e Mensagens' },
     ],
   },

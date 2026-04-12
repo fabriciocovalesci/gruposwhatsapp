@@ -10,6 +10,7 @@ import { db } from "~/lib/firebase";
 const baseUrl = `${Astro.url.protocol}//${Astro.url.host}`;
 const canonicalOrigin = Astro.site ?? new URL(Astro.url.origin);
 const canonicalURL = new URL(Astro.url.pathname, canonicalOrigin).href;
+const sitemapUrl = new URL("sitemap.xml", canonicalOrigin).href;
 
 interface Props {
 	pageTitle?: string;
@@ -51,6 +52,7 @@ const {
 		<meta name="description" content={description} />
 		<meta name="keywords" content={keywords} />
 		<link rel="canonical" href={canonicalURL} />
+		<link rel="sitemap" type="application/xml" title="Sitemap" href={sitemapUrl} />
 		<meta
 			name="robots"
 			content={noindex ? "noindex, nofollow" : "index, follow"}

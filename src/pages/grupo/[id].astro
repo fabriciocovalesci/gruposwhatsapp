@@ -3,7 +3,7 @@ import Layout from "~/layouts/Layout.astro";
 import Section from "~/components/Section.astro";
 import Container from "~/components/Container.astro";
 import { getGrupoById, getLabelCategoria } from "~/lib/grupos";
-import { siteDomain } from "~/data/config";
+import { isGrupoExcluidoDaBusca, siteDomain } from "~/data/config";
 
 const { id } = Astro.params;
 
@@ -24,6 +24,7 @@ const avatarUrl =
 
 const origin = Astro.site?.origin ?? `https://${siteDomain}`;
 const grupoPageUrl = `${origin}/grupo/${id}`;
+const excluirDaBusca = isGrupoExcluidoDaBusca(id);
 const schemaGraph = {
     "@context": "https://schema.org",
     "@graph": [
@@ -64,11 +65,16 @@ const schemaGraph = {
 <Layout
     pageTitle={`${grupo.nome} - Entrar no Grupo de WhatsApp`}
     description={`Entre agora no grupo ${grupo.nome}. Categoria: ${categoriaLabel}. Veja as regras e participe da comunidade.`}
+    noindex={excluirDaBusca}
 >
-    <script
-        type="application/ld+json"
-        set:html={JSON.stringify(schemaGraph)}
-    ></script>
+    {
+        !excluirDaBusca && (
+            <script
+                type="application/ld+json"
+                set:html={JSON.stringify(schemaGraph)}
+            />
+        )
+    }
 
     <Section class:list={"bg-gray-50 py-8 lg:py-16"}>
         <Container>

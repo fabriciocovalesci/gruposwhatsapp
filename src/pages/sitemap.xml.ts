@@ -1,9 +1,12 @@
 import type { APIRoute } from 'astro';
+import { isGrupoExcluidoDaBusca } from '~/data/config';
 import { getGruposAprovados, todasCategorias } from '~/lib/grupos';
 
 export const GET: APIRoute = async () => {
     const siteUrl = 'https://gruposwhatsapp.online';
-    const grupos = await getGruposAprovados();
+    const grupos = (await getGruposAprovados()).filter(
+        g => g.id && !isGrupoExcluidoDaBusca(g.id),
+    );
 
     const pages = [
         '',
