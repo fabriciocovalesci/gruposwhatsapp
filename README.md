@@ -1,83 +1,71 @@
-# HyperDrive
+# gruposwhatsapp.online
 
-HyperDrive is a free theme for the Astro framework, designed to provide a beautiful and functional starting point for your next car dealer website. Whether you're selling Cars, Bikes or Boats, or any other similar product, HyperDrive has you covered with its clean design and easy-to-use components.
+Diretório de grupos e canais de WhatsApp organizados por categoria. Quem procura encontra comunidades por tema e entra pelo link oficial de convite; quem administra um grupo divulga o link gratuitamente, com moderação antes da publicação.
 
-## 🌟 About HyperDrive
+Site: https://gruposwhatsapp.online/
 
-HyperDrive is perfect for car dealers looking to create a modern, responsive website. It features a range of premade pages and components that can be easily customized to fit your brand. The theme is built with Astro, ensuring fast load times and excellent performance.
+## Stack
 
-## 🛠️ Technologies Used
+- [Astro](https://astro.build/) (SSR) com adapter da Vercel
+- Tailwind CSS 4
+- Firebase / Firestore para os dados de grupos, categorias e configurações
+- Deploy na Vercel
 
--   **Astro**: The core framework for building fast, content-focused websites.
--   **TailwindCSS**: A utility-first CSS framework for rapid UI development.
--   **Embla Carousel**: A modern slider library for creating responsive sliders.
+## Como rodar localmente
 
-## 🚀 Installation and Deployment
+Pré-requisitos: Node.js 20+ e npm.
 
-To get started with HyperDrive, follow these steps:
-
-1. **Clone HyperDrive**:
-
-    ```sh
-    git clone https://github.com/wpinfusion/astro-hyperdrive.git
-    ```
-
-2. **Install Dependencies**:
-
-    ```sh
-    npm install
-    ```
-
-3. **Run Development Server**:
-
-    ```sh
-    npm run dev
-    ```
-
-4. **Build for Production**:
-
-    ```sh
-    npm run build
-    ```
-
-## 📂 Project Structure
-
-Inside of your HyperDrive project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── layouts/
-│   │   └── Layout.astro
-│   ├── pages/
-│   │   ├── index.astro
-│   └── styles/
-└── package.json
+```sh
+npm install
+npm run dev
 ```
 
-## 📄 Premade Pages
+O servidor de desenvolvimento sobe no endereço indicado no terminal (por padrão, http://localhost:4321).
 
--   Home
--   Cars
--   Blog
--   Contact
--   About Us
--   Services
--   404
+Outros comandos:
 
-## 🛠️ Quick start
+```sh
+npm run build    # build de produção
+npm run preview  # pré-visualizar o build
+```
 
-To start adding your cars, go to /content/cars and add your car data in a markdown (.mdx) file. Each car should have a unique slug, title, and other relevant details like price, description, and images. Refer to the `example.mdx` file or any of the existing car examples for the required structure.
+> As páginas que leem grupos dependem da configuração do Firebase em `src/lib/firebase.ts`. Sem as variáveis do Firebase configuradas, o SSR pode falhar ao renderizar páginas, pois o layout consulta o Firestore. Configure o ambiente antes de testar localmente.
 
-## 👀 Stuck?
+## Estrutura
 
-If you have any questions or need help with HyperDrive, feel free to reach out to me at info@wpinfusion.com, or open an issue on the [HyperDrive GitHub repository](https://github.com/wpinfusion/astro-hyperdrive)
+```text
+src/
+  components/   # Header, Footer, cards de grupo, formulários
+  data/         # configuração do site e menus
+  layouts/      # Layout base (SEO, canonical, Open Graph)
+  lib/          # categorias, acesso ao Firestore, e-mail
+  pages/        # rotas: home, categorias, grupo, enviar-grupo,
+                # meus-grupos, páginas institucionais, guias,
+                # admin, api e sitemap.xml
+  styles/       # CSS global (Tailwind)
+public/         # favicon, fontes, robots.txt
+firestore.rules # regras de segurança do Firestore
+vercel.json     # redirects e headers de cache na Vercel
+```
 
+## Rotas principais
 
+- `/` — busca e grupos em destaque
+- `/categorias` e `/categorias/<slug>` — diretório por categoria
+- `/grupo/<id>` — página do grupo com link de convite
+- `/enviar-grupo` — cadastro gratuito de grupo/canal
+- `/meus-grupos` — grupos enviados, salvos no navegador
+- `/sobre`, `/contato`, `/termos-de-uso`, `/politica-de-privacidade` — institucionais
+- `/como-criar-grupo`, `/como-entrar-em-grupos-de-whatsapp`, `/como-sair-de-grupo` — guias
 
-admingrupos
-bQYV8d092Xmb
+URLs antigas (`/categoria/<slug>`, `/contact`, `/termos`, `/privacidade`) redirecionam permanentemente para as novas via `vercel.json`.
+
+## Deploy
+
+O projeto é publicado na Vercel a partir deste repositório. O build de produção é `npm run build`, com saída SSR pelo adapter `@astrojs/vercel` configurado em `astro.config.mjs`.
+
+## Segurança
+
+- Nunca commite senhas, tokens ou credenciais neste repositório. Segredos ficam nas variáveis de ambiente da Vercel/Firebase.
+- Se alguma credencial já foi exposta em commit anterior, ela deve ser considerada comprometida: rotacione a senha/token e só depois limpe o histórico, se necessário.
+- As regras do Firestore estão em `firestore.rules`; revise antes de alterar.

@@ -31,6 +31,7 @@ const avatarUrl = foto
     <!-- Avatar -->
     <img
       src={avatarUrl}
+      onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=G&background=128C7E&color=fff&size=128&bold=true&rounded=true'"
       alt={nome}
       width="48"
       height="48"
@@ -74,7 +75,7 @@ const avatarUrl = foto
   <!-- Rodape -->
   <div class="flex items-center justify-between px-4 xxl:px-6 pb-4 gap-4">
     <a
-      href={`/grupos/categoria/${categoria}`}
+      href={`/categorias/${categoria}`}
       class="text-base text-gray-400 hover:text-gray-800 hover:underline transition truncate"
     >
       {categoria}

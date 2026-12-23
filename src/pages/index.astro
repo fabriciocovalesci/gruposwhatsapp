@@ -13,11 +13,11 @@ import GroupCard from "~/components/GroupCard.astro";
 const faqItems = [
 	{
 		question: `O que é o ${siteName}?`,
-		answer: `Nós somos a maior plataforma brasileira de links de grupos de WhatsApp. No ${siteDomain} você descobre comunidades reais para participar e também pode divulgar o seu próprio grupo gratuitamente. Nossa missão é conectar pessoas com interesses em comum de forma rápida, segura e sem limites de participação.`,
+		answer: `Somos um diretório brasileiro de links de grupos e canais de WhatsApp. No ${siteDomain} você descobre comunidades reais para participar e também pode divulgar o seu próprio grupo gratuitamente. Nossa missão é conectar pessoas com interesses em comum de forma rápida, segura e sem limites de participação.`,
 	},
 	{
 		question: "Como encontrar um grupo de WhatsApp?",
-		answer: `Para encontrar grupos de whatsapp, navegue pelas categorias no topo do site ou use a busca. Temos mais de 40 temas como amizade, figurinhas, namoro e negócios. Acesse ${siteDomain} e explore as milhares de opções atualizadas diariamente.`,
+		answer: `Para encontrar grupos de whatsapp, navegue pelas categorias no topo do site ou use a busca. Temos mais de 40 temas como amizade, figurinhas, namoro e negócios. Acesse ${siteDomain} e explore as opções cadastradas por categoria.`,
 	},
 	{
 		question: "Como entrar em um grupo através do site?",
@@ -111,7 +111,7 @@ const hasMore = normalBatch.length === 10;
 				<p
 					class="text-lg lg:text-2xl text-white mb-14 max-w-2xl mx-auto font-medium leading-relaxed"
 				>
-					Milhares de links ativos verificados para você entrar e
+					Links de grupos e canais organizados por categoria para você entrar e
 					conversar. Navegue pelas categorias e ache sua nova
 					comunidade.
 				</p>
@@ -289,8 +289,7 @@ const hasMore = normalBatch.length === 10;
 				<p
 					class="text-gray-400 text-xl lg:text-2xl mb-16 font-medium leading-relaxed max-w-2xl mx-auto"
 				>
-					Divulgue para milhares de pessoas que buscam novos grupos
-					diariamente. É 100% grátis e seguro.
+					Divulgue para pessoas que buscam novos grupos. O cadastro é gratuito e passa por moderação.
 				</p>
 				<a
 					href="/enviar-grupo"
@@ -436,7 +435,7 @@ const hasMore = normalBatch.length === 10;
 						<div class="relative">
 							<img src="${avatarUrl}" alt="${
 				grupo.nome
-			}" class="w-16 h-16 rounded-3xl object-cover border-2 border-gray-50 flex-shrink-0 group-hover:scale-110 transition-transform duration-500 shadow-sm" />
+			}" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=G&background=128C7E&color=fff&size=128&bold=true&rounded=true'" loading="lazy" class="w-16 h-16 rounded-3xl object-cover border-2 border-gray-50 flex-shrink-0 group-hover:scale-110 transition-transform duration-500 shadow-sm" />
 							<div class="absolute -bottom-1 -right-1 size-5 rounded-full border-2 border-white ${
 								grupo.tipo === "canal"
 									? "bg-[#25D366]"
@@ -452,9 +451,9 @@ const hasMore = normalBatch.length === 10;
 								}">${grupo.tipo}</span>
 								<span class="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-lg bg-gray-100 text-gray-700">${labelCat.toUpperCase()}</span>
 							</div>
-							<h5 class="font-black text-gray-950 text-lg truncate group-hover:text-[#028b3a] transition-colors leading-tight">${
+							<h3 class="font-black text-gray-950 text-lg truncate group-hover:text-[#028b3a] transition-colors leading-tight">${
 								grupo.nome
-							}</h5>
+							}</h3>
 						</div>
 					</div>
 					<p class="text-gray-600 font-medium line-clamp-3 text-sm leading-relaxed mb-2">${

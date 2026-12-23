@@ -12,6 +12,13 @@ export const GET: APIRoute = async () => {
         '',
         '/categorias',
         '/enviar-grupo',
+        '/sobre',
+        '/contato',
+        '/termos-de-uso',
+        '/politica-de-privacidade',
+        '/como-criar-grupo',
+        '/como-entrar-em-grupos-de-whatsapp',
+        '/como-sair-de-grupo',
     ];
 
     const categoryPages = todasCategorias.map(c => `/categorias/${c.slug}`);

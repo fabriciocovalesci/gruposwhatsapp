@@ -41,15 +41,15 @@ export const menuService: MenuNavigation = {
 	items: [
 		{
 			name: "Como criar grupo",
-			url: "/#como-criar",
+			url: "/como-criar-grupo",
 		},
 		{
 			name: "Como entrar",
-			url: "/#como-entrar",
+			url: "/como-entrar-em-grupos-de-whatsapp",
 		},
 		{
 			name: "Como sair",
-			url: "/#como-sair",
+			url: "/como-sair-de-grupo",
 		},
 	],
 };
@@ -58,8 +58,12 @@ export const menuMisc: MenuNavigation = {
 	prettyName: "Mais",
 	items: [
 		{
+			name: "Sobre",
+			url: "/sobre",
+		},
+		{
 			name: "Contato",
-			url: "/contact",
+			url: "/contato",
 		},
 	],
 };
@@ -69,11 +73,11 @@ export const menuLegal: MenuNavigation = {
 	items: [
 		{
 			name: "Termos de Uso",
-			url: "/termos",
+			url: "/termos-de-uso",
 		},
 		{
 			name: "Política de Privacidade",
-			url: "/privacidade",
+			url: "/politica-de-privacidade",
 		},
 	],
 };

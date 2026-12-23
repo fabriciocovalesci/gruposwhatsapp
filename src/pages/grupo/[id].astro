@@ -17,7 +17,7 @@ if (!grupo) {
 
 const categoriaLabel = getLabelCategoria(grupo.categoria) || grupo.categoria;
 const avatarUrl =
-    grupo.foto ??
+    grupo.foto ||
     `https://ui-avatars.com/api/?name=${encodeURIComponent(
         grupo.nome.slice(0, 2)
     )}&background=25D366&color=fff&size=256&bold=true&rounded=true`;
@@ -101,6 +101,7 @@ const schemaGraph = {
                             <div class="relative group mx-auto md:mx-0">
                                 <img
                                     src={avatarUrl}
+                                    onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=G&background=25D366&color=fff&size=256&bold=true&rounded=true'"
                                     alt={grupo.nome}
                                     class="size-48 lg:size-56 rounded-[3rem] object-cover border-8 border-white shadow-2xl transition-transform group-hover:scale-105"
                                 />
