@@ -1,6 +1,5 @@
 ---
 import Layout from "~/layouts/Layout.astro";
-import Section from "~/components/Section.astro";
 import Container from "~/components/Container.astro";
 
 interface Props {
@@ -14,22 +13,22 @@ const { title, description, heading, intro } = Astro.props;
 ---
 
 <Layout pageTitle={title} description={description}>
-	<Section class:list={"bg-white py-12 lg:py-20 min-h-[70vh]"}>
+	<div class="py-8 lg:py-12">
 		<Container>
 			<article class="mx-auto max-w-3xl">
-				<nav aria-label="Breadcrumb" class="mb-8 text-sm font-semibold text-gray-500">
-					<a href="/" class="hover:text-[#028b3a]">Início</a>
+				<nav aria-label="Breadcrumb" class="mb-6 text-sm text-[#5b6660]">
+					<a href="/" class="hover:text-[#0b6b3a] hover:underline">Início</a>
 					<span aria-hidden="true"> / </span>
-					<span class="text-gray-800">{heading}</span>
+					<span class="font-medium text-[#1c2420]">{heading}</span>
 				</nav>
-				<h1 class="text-3xl lg:text-5xl font-black text-gray-950 tracking-tight mb-6">
+				<h1 class="page-title mb-4">
 					{heading}
 				</h1>
-				{intro && <p class="text-lg text-gray-600 font-medium leading-relaxed mb-10">{intro}</p>}
+				{intro && <p class="mb-8 text-base leading-relaxed text-[#5b6660]">{intro}</p>}
 				<div class="prose max-w-none">
 					<slot />
 				</div>
 			</article>
 		</Container>
-	</Section>
+	</div>
 </Layout>
