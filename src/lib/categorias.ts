@@ -119,3 +119,16 @@ export const todasCategorias: Categoria[] = categoriasPorGrupo.flatMap(g => g.it
 export function getLabelCategoria(slug: string): string {
   return todasCategorias.find(c => c.slug === slug)?.label ?? slug;
 }
+
+// Regra única de descoberta: mais grupos aprovados primeiro; empate (inclusive
+// categorias vazias, que ficam depois das com grupos) por nome exibido A-Z.
+export function ordenarCategoriasPorQuantidade(
+  categorias: Categoria[],
+  contagem: Map<string, number>,
+): Categoria[] {
+  return [...categorias].sort((a, b) => {
+    const diferenca = (contagem.get(b.slug) ?? 0) - (contagem.get(a.slug) ?? 0);
+    if (diferenca !== 0) return diferenca;
+    return a.label.localeCompare(b.label, 'pt-BR');
+  });
+}

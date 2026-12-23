@@ -2,15 +2,24 @@
 import Layout from "~/layouts/Layout.astro";
 import Container from "~/components/Container.astro";
 import CategoryTile from "~/components/CategoryTile.astro";
+import { getGruposAprovados } from "~/lib/grupos";
+import { todasCategorias, ordenarCategoriasPorQuantidade } from "~/lib/categorias";
 
-const categoriasPopulares = [
-	{ slug: "amizade", label: "Amizade" },
-	{ slug: "vagas", label: "Vagas de Empregos" },
-	{ slug: "achadinhos", label: "Achadinhos" },
-	{ slug: "ofertas", label: "Ofertas" },
-	{ slug: "futebol", label: "Futebol" },
-	{ slug: "divulgacao", label: "Divulgação" },
-];
+const contagem = new Map<string, number>();
+try {
+	for (const g of await getGruposAprovados()) {
+		contagem.set(g.categoria, (contagem.get(g.categoria) ?? 0) + 1);
+	}
+} catch {
+	// 404 precisa renderizar mesmo se o Firebase estiver indisponível:
+	// sem contagem, a regra ordena alfabeticamente.
+}
+const categoriasPopulares = ordenarCategoriasPorQuantidade(todasCategorias, contagem)
+	.filter((c) => (contagem.get(c.slug) ?? 0) > 0)
+	.slice(0, 6);
+const categoriasExibidas = categoriasPopulares.length > 0
+	? categoriasPopulares
+	: ordenarCategoriasPorQuantidade(todasCategorias, contagem).slice(0, 6);
 ---
 
 <Layout
@@ -37,8 +46,8 @@ const categoriasPopulares = [
 					<a href="/categorias">Ver todas</a>
 				</div>
 				<ul class="p-cat-grid">
-					{categoriasPopulares.map((cat, i) => (
-						<CategoryTile slug={cat.slug} label={cat.label} extra={i >= 4} />
+					{categoriasExibidas.map((cat, i) => (
+						<CategoryTile slug={cat.slug} label={cat.label} count={contagem.get(cat.slug) ?? 0} extra={i >= 4} />
 					))}
 				</ul>
 			</section>

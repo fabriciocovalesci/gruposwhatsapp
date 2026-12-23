@@ -6,7 +6,7 @@ import { db } from './firebase';
 
 // Re-exporta dados estáticos para conveniência
 export type { Categoria } from './categorias';
-export { categoriasPorGrupo, todasCategorias, getLabelCategoria } from './categorias';
+export { categoriasPorGrupo, todasCategorias, getLabelCategoria, ordenarCategoriasPorQuantidade } from './categorias';
 
 export interface Grupo {
   id?: string;

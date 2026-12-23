@@ -5,7 +5,7 @@ import { getGruposAprovados, categoriasPorGrupo, type Grupo } from "~/lib/grupos
 import { registrarPesquisaGrupo } from "~/lib/pesquisasGrupos";
 import ShowGroups from "~/components/ShowGroups.astro";
 import CategoryTile from "~/components/CategoryTile.astro";
-import { todasCategorias } from "~/lib/categorias";
+import { todasCategorias, ordenarCategoriasPorQuantidade } from "~/lib/categorias";
 
 const url = new URL(Astro.request.url);
 const rawSearch = url.searchParams.get("search")?.trim() ?? "";
@@ -14,6 +14,7 @@ const searchQuery = rawSearch.toLowerCase();
 const todosGrupos = await getGruposAprovados();
 const contagem = new Map<string, number>();
 for (const g of todosGrupos) contagem.set(g.categoria, (contagem.get(g.categoria) ?? 0) + 1);
+const categoriasOrdenadas = ordenarCategoriasPorQuantidade(todasCategorias, contagem);
 let searchResults: Grupo[] = [];
 if (searchQuery) {
     searchResults = todosGrupos.filter((g) =>
@@ -80,7 +81,7 @@ const pageTitle = searchQuery
                         </span>
                     </div>
                     <ul class="p-cat-list" id="lista-categorias">
-                        {todasCategorias.map((cat) => (
+                        {categoriasOrdenadas.map((cat) => (
                             <CategoryTile slug={cat.slug} label={cat.label} count={contagem.get(cat.slug) ?? 0} chevron />
                         ))}
                     </ul>

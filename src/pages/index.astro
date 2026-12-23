@@ -2,7 +2,7 @@
 import Layout from "~/layouts/Layout.astro";
 import Container from "~/components/Container.astro";
 import { siteName, siteDomain } from "~/data/config";
-import { getGruposAprovados, todasCategorias } from "~/lib/grupos";
+import { getGruposAprovados, todasCategorias, ordenarCategoriasPorQuantidade } from "~/lib/grupos";
 import GroupCard from "~/components/GroupCard.astro";
 import CategoryTile from "~/components/CategoryTile.astro";
 
@@ -71,11 +71,11 @@ const contagem = new Map<string, number>();
 for (const g of grupos) contagem.set(g.categoria, (contagem.get(g.categoria) ?? 0) + 1);
 const categoriasComGrupos = [...contagem.values()].filter((n) => n > 0).length;
 const destaques = grupos.filter((g) => g.destaque);
-const slugsPopulares = ["compra-e-venda","vendas-online","achadinhos","ofertas","amizade","figurinhas","vagas","divulgacao"];
-const categoriasPopulares = slugsPopulares.map((slug) => todasCategorias.find((c) => c.slug === slug)).filter(Boolean);
+const categoriasOrdenadas = ordenarCategoriasPorQuantidade(todasCategorias, contagem);
+const categoriasPopulares = categoriasOrdenadas.filter((c) => (contagem.get(c.slug) ?? 0) > 0).slice(0, 8);
 const cidadesReais = [...new Map(grupos.filter((g) => g.cidade).map((g) => [`${g.cidade}/${g.uf ?? ""}`, { cidade: g.cidade!, uf: g.uf ?? "", total: grupos.filter((x) => x.cidade === g.cidade && (x.uf ?? "") === (g.uf ?? "")).length }])).values()].sort((a,b)=>b.total-a.total).slice(0,10);
 const cidadesBusca = ["São Paulo","Rio de Janeiro","Belo Horizonte","Salvador","Fortaleza","Natal","Recife","Curitiba","Brasília","Goiânia"];
-const categoriasFiltro = todasCategorias.filter((c) => (contagem.get(c.slug) ?? 0) > 0);
+const categoriasFiltro = categoriasOrdenadas.filter((c) => (contagem.get(c.slug) ?? 0) > 0);
 ---
 
 <Layout
@@ -109,7 +109,7 @@ const categoriasFiltro = todasCategorias.filter((c) => (contagem.get(c.slug) ?? 
 				<a href="/categorias">Ver todas</a>
 			</div>
 			<ul class="p-cat-grid">
-				{categoriasPopulares.map((cat, i) => cat && (
+				{categoriasPopulares.map((cat, i) => (
 					<CategoryTile slug={cat.slug} label={cat.label} count={contagem.get(cat.slug) ?? 0} extra={i >= 4} />
 				))}
 			</ul>
