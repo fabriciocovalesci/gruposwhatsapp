@@ -6,32 +6,38 @@ interface Props { grupo: Grupo; }
 const { grupo } = Astro.props;
 const categoriaLabel = getLabelCategoria(grupo.categoria) || grupo.categoria;
 const tipoLabel = grupo.tipo === "canal" ? "Canal" : "Grupo";
-const avatarUrl = grupo.foto ||
-	`https://ui-avatars.com/api/?name=${encodeURIComponent(grupo.nome?.slice(0, 2) ?? "G")}&background=0b6b3a&color=fff&size=128&bold=true&rounded=true`;
+const iniciais = (grupo.nome ?? "G").trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "G";
 const criadoEmSegundos = (grupo.criadoEm as { seconds?: number } | undefined)?.seconds ?? 0;
+const membros = typeof grupo.membros === "number" && grupo.membros > 0 ? grupo.membros : null;
 ---
 
 <article
-	class="flex h-full flex-col rounded-xl border border-[#e3e6e2] bg-white p-4 transition-[border-color,box-shadow] duration-200 hover:border-[#c9d4cc] hover:shadow-[0_2px_12px_rgb(0_0_0/0.05)]"
+	class="p-card"
 	data-grupo-card
 	data-tipo={grupo.tipo}
 	data-destaque={grupo.destaque ? "true" : "false"}
 	data-criado-em={criadoEmSegundos}
+	data-membros={membros ?? 0}
 	data-nome={(grupo.nome ?? "").toLowerCase()}
 >
-	<div class="flex items-start gap-3">
-		<img src={avatarUrl} alt="" loading="lazy" width="52" height="52"
-			onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=G&background=0b6b3a&color=fff&size=128&bold=true&rounded=true'"
-			class="size-12 shrink-0 rounded-lg object-cover" />
-		<div class="min-w-0 flex-1">
-			<h3 class="line-clamp-2 text-[0.9375rem] font-semibold leading-snug text-[#1c2420]">{grupo.nome}</h3>
-			<p class="mt-0.5 text-[0.8125rem] leading-snug text-[#5b6660]">
-				{tipoLabel} · <a href={`/categorias/${grupo.categoria}`} class="hover:text-[#0b6b3a] hover:underline">{categoriaLabel}</a>{grupo.destaque ? " · Destaque" : ""}{typeof grupo.membros === "number" && grupo.membros > 0 ? ` · ${grupo.membros.toLocaleString("pt-BR")} membros` : ""}
+	<div class="p-card-top">
+		<span class="p-avatar" aria-hidden="true">
+			{iniciais}
+			{grupo.foto && <img src={grupo.foto} alt="" loading="lazy" width="48" height="48" onerror="this.remove()" />}
+		</span>
+		<div style="min-width:0;flex:1">
+			<h3 class="p-card-title"><a href={`/grupo/${grupo.id}`}>{grupo.nome}</a></h3>
+			<p class="p-card-meta">
+				{tipoLabel} · <a href={`/categorias/${grupo.categoria}`}>{categoriaLabel}</a>{grupo.destaque && <> · <span class="p-destaque">Destaque</span></>}
 			</p>
 		</div>
 	</div>
-	{grupo.descricao && <p class="mt-2 line-clamp-2 text-sm leading-normal text-[#5b6660]">{grupo.descricao}</p>}
-	<div class="mt-auto flex justify-end pt-3">
-		<a href={`/grupo/${grupo.id}`} aria-label={`Participar do grupo ${grupo.nome}`} class="btn-primary !min-h-10 px-5 text-sm">Participar</a>
+	{grupo.descricao && <p class="p-card-desc">{grupo.descricao}</p>}
+	{membros && <p class="p-card-stats">{membros.toLocaleString("pt-BR")} membros</p>}
+	<div class="p-card-foot">
+		<button type="button" class="p-save" data-salvar-grupo={grupo.id} aria-pressed="false" aria-label={`Salvar ${grupo.nome} para voltar depois`}>
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+		</button>
+		<a href={`/grupo/${grupo.id}`} aria-label={`Participar do grupo ${grupo.nome}`} class="p-btn p-participar">Participar</a>
 	</div>
 </article>

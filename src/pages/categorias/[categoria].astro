@@ -8,6 +8,7 @@ import {
     getLabelCategoria,
 } from "~/lib/grupos";
 import ShowGroups from "~/components/ShowGroups.astro";
+import CategoryTile from "~/components/CategoryTile.astro";
 
 // Gerar as páginas estáticas para cada categoria
 export function getStaticPaths() {
@@ -25,6 +26,7 @@ const label = getLabelCategoria(categoria) || categoria;
 // Obter grupos
 const todosGrupos = await getGruposAprovados();
 const gruposDaCategoria = todosGrupos.filter((g) => g.categoria === categoria);
+const temMembros = gruposDaCategoria.some((g) => typeof g.membros === "number" && g.membros > 0);
 
 const origin = Astro.site?.origin ?? `https://${siteDomain}`;
 const breadcrumbSchema = {
@@ -59,57 +61,51 @@ const breadcrumbSchema = {
 >
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
     <Container>
-        <div class="py-6 lg:py-12">
-            <nav aria-label="Trilha de navegação" class="text-sm text-[#5b6660]">
-                <a href="/" class="hover:text-[#0b6b3a] hover:underline">Início</a>
-                <span aria-hidden="true"> · </span>
-                <a href="/categorias" class="hover:text-[#0b6b3a] hover:underline">Categorias</a>
-                <span aria-hidden="true"> · </span>
-                <span aria-current="page" class="font-medium text-[#1c2420]">{label}</span>
+        <div class="p-page">
+            <nav aria-label="Trilha de navegação" class="p-breadcrumb">
+                <a href="/categorias">Todas as categorias</a>
             </nav>
-            <div class="mt-3 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <h1 class="page-title">Grupos de {label} no WhatsApp</h1>
-                    <p class="mt-1.5 max-w-2xl text-[0.9375rem] text-[#5b6660]">
-                        {gruposDaCategoria.length} {gruposDaCategoria.length === 1 ? "comunidade disponível" : "comunidades disponíveis"} nesta categoria.
-                    </p>
-                </div>
-                <a href="/enviar-grupo" class="btn-secondary">Divulgar meu grupo</a>
-            </div>
+            <h1 class="page-title" style="margin-top:14px">Grupos de {label}</h1>
+            <p class="p-lead-sm">
+                {gruposDaCategoria.length} {gruposDaCategoria.length === 1 ? "grupo ou canal disponível" : "grupos e canais disponíveis"} nesta categoria. Toque em Participar para abrir o convite no WhatsApp.
+            </p>
 
             {gruposDaCategoria.length > 0 && (
-                <div class="mt-4 flex flex-wrap items-center gap-3 border-y border-[#e3e6e2] py-3">
-                    <div class="segmented" role="group" aria-label="Filtrar por tipo" id="filtro-tipo">
+                <div class="p-filters">
+                    <div class="p-segmented" role="group" aria-label="Filtrar por tipo" id="filtro-tipo">
                         <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
                         <button type="button" data-filtro="grupo" aria-pressed="false">Grupos</button>
                         <button type="button" data-filtro="canal" aria-pressed="false">Canais</button>
                     </div>
-                    <label class="flex items-center gap-2 text-sm font-medium text-[#5b6660]">
-                        Ordenar por
-                        <select id="ordenar-grupos" class="!mt-0 !w-auto min-h-11 !rounded-xl !border !border-[#c9d4cc] !px-3 !py-2 !text-[0.9375rem]">
+                    <label class="p-sort">
+                        Ordenar
+                        <select id="ordenar-grupos">
                             <option value="recentes">Mais recentes</option>
-                            <option value="destaque">Destaques primeiro</option>
-                            <option value="nome">Nome de A a Z</option>
+                            {temMembros && <option value="membros">Mais membros</option>}
+                            <option value="nome">Nome A-Z</option>
                         </select>
                     </label>
-                    <p id="filtro-resumo" class="meta-text" role="status"></p>
+                    <p id="filtro-resumo" class="p-count" role="status"></p>
                 </div>
             )}
 
             <div id="categoria-grupos">
                 <ShowGroups grupos={gruposDaCategoria} />
             </div>
-            <p id="filtro-vazio" class="meta-text mt-6 hidden">Nenhum item neste filtro. <button type="button" id="filtro-limpar" class="font-semibold text-[#0b6b3a] hover:underline">Mostrar todos</button></p>
+            <div id="filtro-vazio" class="p-empty hidden">
+                <h3>Nenhum grupo com esses filtros</h3>
+                <p>Troque o filtro ou envie o primeiro grupo desta categoria.</p>
+                <a href="/enviar-grupo" class="p-btn">Enviar grupo</a>
+            </div>
 
-            <section class="mt-8 border-t border-[#e3e6e2] pt-6" aria-labelledby="outras-categorias">
-                <h2 id="outras-categorias" class="section-title">Outras categorias</h2>
-                <ul class="mt-4 grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-5">
-                    {todasCategorias.slice(0, 15).filter((c) => c.slug !== categoria).map((cat) => (
-                        <li class="border-b border-[#e3e6e2]">
-                            <a href={`/categorias/${cat.slug}`} class="flex min-h-11 items-center justify-between gap-2 py-1.5 text-sm transition-colors duration-200 hover:text-[#0b6b3a]">
-                                {cat.label}<span aria-hidden="true" class="text-[#5b6660]">›</span>
-                            </a>
-                        </li>
+            <section class="p-section" aria-labelledby="outras-categorias">
+                <div class="p-section-head">
+                    <h2 id="outras-categorias" class="section-title">Outras categorias</h2>
+                    <a href="/categorias">Ver todas</a>
+                </div>
+                <ul class="p-cat-grid">
+                    {todasCategorias.filter((c) => c.slug !== categoria).slice(0, 8).map((cat, i) => (
+                        <CategoryTile slug={cat.slug} label={cat.label} extra={i >= 4} />
                     ))}
                 </ul>
             </section>
@@ -126,7 +122,6 @@ const breadcrumbSchema = {
         const select = document.getElementById("ordenar-grupos") as HTMLSelectElement | null;
         const resumo = document.getElementById("filtro-resumo");
         const vazio = document.getElementById("filtro-vazio");
-        const limpar = document.getElementById("filtro-limpar");
         if (!wrap || grupoBtns.length === 0) return;
         const grid = wrap.querySelector<HTMLElement>("[data-grupos-grid]");
         if (!grid) return;
@@ -136,11 +131,10 @@ const breadcrumbSchema = {
         function aplicar() {
             const ordenados = [...cards].sort((a, b) => {
                 const modo = select?.value ?? "recentes";
+                const d = Number(b.dataset.destaque === "true") - Number(a.dataset.destaque === "true");
+                if (d !== 0) return d;
                 if (modo === "nome") return (a.dataset.nome ?? "").localeCompare(b.dataset.nome ?? "", "pt-BR");
-                if (modo === "destaque") {
-                    const d = Number(b.dataset.destaque === "true") - Number(a.dataset.destaque === "true");
-                    if (d !== 0) return d;
-                }
+                if (modo === "membros") return Number(b.dataset.membros ?? 0) - Number(a.dataset.membros ?? 0);
                 return Number(b.dataset.criadoEm ?? 0) - Number(a.dataset.criadoEm ?? 0);
             });
             let visiveis = 0;
@@ -151,13 +145,12 @@ const breadcrumbSchema = {
                 grid.appendChild(card);
             });
             grupoBtns.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.filtro === filtro)));
-            if (resumo) resumo.textContent = `${visiveis} de ${cards.length} exibidos`;
+            if (resumo) resumo.textContent = `${visiveis} ${visiveis === 1 ? "resultado" : "resultados"}`;
             vazio?.classList.toggle("hidden", visiveis !== 0);
         }
 
         grupoBtns.forEach((btn) => btn.addEventListener("click", () => { filtro = btn.dataset.filtro ?? "todos"; aplicar(); }));
         select?.addEventListener("change", aplicar);
-        limpar?.addEventListener("click", () => { filtro = "todos"; aplicar(); });
         aplicar();
     }
     initCategoriaFiltro();

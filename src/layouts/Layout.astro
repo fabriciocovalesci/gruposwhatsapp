@@ -49,6 +49,9 @@ const {
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="theme-color" content={themeColor} />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 		<meta name="description" content={description} />
 		<meta name="keywords" content={keywords} />
 		<link rel="canonical" href={canonicalURL} />
@@ -134,6 +137,32 @@ const {
 			document.addEventListener("astro:after-swap", () => {
 				scrollTo({ top: history.state.scrollY, behavior: "instant" });
 			});
+			// Salvar para voltar depois: chave separada, sem tocar em meus_grupos.
+			function lerSalvos(): string[] {
+				try {
+					const v = JSON.parse(localStorage.getItem("grupos_salvos") || "[]");
+					return Array.isArray(v) ? v : [];
+				} catch { return []; }
+			}
+			function sincronizarSalvar() {
+				const salvos = new Set(lerSalvos());
+				document.querySelectorAll<HTMLElement>("[data-salvar-grupo]").forEach((btn) => {
+					btn.setAttribute("aria-pressed", String(salvos.has(btn.dataset.salvarGrupo ?? "")));
+				});
+			}
+			document.addEventListener("click", (e) => {
+				const btn = (e.target as HTMLElement).closest<HTMLElement>("[data-salvar-grupo]");
+				if (!btn) return;
+				const id = btn.dataset.salvarGrupo;
+				if (!id) return;
+				const salvos = lerSalvos();
+				const novos = salvos.includes(id) ? salvos.filter((x) => x !== id) : [...salvos, id];
+				localStorage.setItem("grupos_salvos", JSON.stringify(novos));
+				sincronizarSalvar();
+				document.dispatchEvent(new CustomEvent("grupos-salvos-mudou"));
+			});
+			sincronizarSalvar();
+			document.addEventListener("astro:page-load", sincronizarSalvar);
 		</script>
 	</body>
 </html>
