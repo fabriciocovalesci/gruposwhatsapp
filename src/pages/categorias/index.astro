@@ -39,16 +39,16 @@ const pageTitle = searchQuery
     description="Navegue por todas as categorias e encontre seu grupo de WhatsApp ideal. Amizade, namoro, figurinhas, jogos e muito mais."
 >
     <Container>
-        <div class="py-8 lg:py-12">
+        <div class="py-6 lg:py-12">
             {searchQuery ? (
                 <>
                     <p class="text-sm text-[#5b6660]"><a href="/" class="hover:text-[#0b6b3a] hover:underline">Início</a> · Busca</p>
                     <h1 class="page-title mt-2">{searchResults.length} {searchResults.length === 1 ? "resultado" : "resultados"} para “{rawSearch}”</h1>
-                    <form action="/categorias" method="get" role="search" class="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row">
+                    <form action="/categorias" method="get" role="search" class="mt-4 flex max-w-2xl gap-2">
                         <label class="sr-only" for="busca-categorias">Buscar grupos</label>
-                        <input id="busca-categorias" type="search" name="search" value={rawSearch} placeholder="Busque por nome, assunto ou categoria"
-                            class="!mt-0 min-h-12 flex-1 !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]" />
-                        <button type="submit" class="btn-primary min-h-12 px-7">Buscar</button>
+                        <input id="busca-categorias" type="search" name="search" value={rawSearch} placeholder="Buscar grupo ou categoria"
+                            class="!mt-0 min-h-12 min-w-0 flex-1 !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]" />
+                        <button type="submit" class="btn-primary min-h-12 shrink-0 px-5">Buscar</button>
                     </form>
                     <ShowGroups grupos={searchResults} />
                     {searchResults.length === 0 && (
@@ -58,14 +58,14 @@ const pageTitle = searchQuery
             ) : (
                 <>
                     <h1 class="page-title">Categorias de grupos</h1>
-                    <p class="mt-3 max-w-2xl text-base text-[#5b6660]">Escolha um tema para ver os grupos e canais disponíveis, ou busque pelo nome.</p>
-                    <form action="/categorias" method="get" role="search" class="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row">
+                    <p class="mt-2 max-w-2xl text-[0.9375rem] text-[#5b6660]">Escolha um tema para ver os grupos e canais disponíveis, ou busque pelo nome.</p>
+                    <form action="/categorias" method="get" role="search" class="mt-4 flex max-w-2xl gap-2">
                         <label class="sr-only" for="busca-categorias">Buscar grupos</label>
-                        <input id="busca-categorias" type="search" name="search" placeholder="Busque por nome, assunto ou categoria"
-                            class="!mt-0 min-h-12 flex-1 !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]" />
-                        <button type="submit" class="btn-primary min-h-12 px-7">Buscar</button>
+                        <input id="busca-categorias" type="search" name="search" placeholder="Buscar grupo ou categoria"
+                            class="!mt-0 min-h-12 min-w-0 flex-1 !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]" />
+                        <button type="submit" class="btn-primary min-h-12 shrink-0 px-5">Buscar</button>
                     </form>
-                    <div class="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+                    <div class="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
                         {categoriasPorGrupo.map((grupo) => (
                             <section aria-label={grupo.grupo}>
                                 <h2 class="text-base font-semibold text-[#1c2420]">{grupo.grupo}</h2>
