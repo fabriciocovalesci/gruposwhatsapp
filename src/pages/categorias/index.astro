@@ -1,8 +1,7 @@
 ---
 import Layout from "~/layouts/Layout.astro";
-import Section from "~/components/Section.astro";
 import Container from "~/components/Container.astro";
-import { getGruposAprovados, todasCategorias, type Grupo } from "~/lib/grupos";
+import { getGruposAprovados, categoriasPorGrupo, type Grupo } from "~/lib/grupos";
 import { registrarPesquisaGrupo } from "~/lib/pesquisasGrupos";
 import ShowGroups from "~/components/ShowGroups.astro";
 
@@ -13,8 +12,8 @@ const searchQuery = rawSearch.toLowerCase();
 let searchResults: Grupo[] = [];
 if (searchQuery) {
     const todosGrupos = await getGruposAprovados();
-    searchResults = todosGrupos.filter((g) => 
-        g.nome.toLowerCase().includes(searchQuery) || 
+    searchResults = todosGrupos.filter((g) =>
+        g.nome.toLowerCase().includes(searchQuery) ||
         g.descricao.toLowerCase().includes(searchQuery) ||
         g.categoria.toLowerCase().includes(searchQuery)
     );
@@ -30,7 +29,7 @@ if (searchQuery) {
     }
 }
 
-const pageTitle = searchQuery 
+const pageTitle = searchQuery
     ? `Resultados para "${rawSearch}" - gruposwhatsapp.online`
     : "Categorias de Grupos de WhatsApp - gruposwhatsapp.online";
 ---
@@ -39,71 +38,51 @@ const pageTitle = searchQuery
     pageTitle={pageTitle}
     description="Navegue por todas as categorias e encontre seu grupo de WhatsApp ideal. Amizade, namoro, figurinhas, jogos e muito mais."
 >
-    <Section class:list={"bg-gray-50 py-12 lg:py-24 min-h-[80vh]"}>
-        <Container>
+    <Container>
+        <div class="py-8 lg:py-12">
             {searchQuery ? (
-                <div class="mb-12">
-                   <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
-                        <div>
-                            <span class="text-[#25D366] font-black uppercase tracking-[0.2em] text-xs mb-3 block">Busca Realizada</span>
-                            <h1 class="text-3xl lg:text-5xl font-black text-gray-950 tracking-tighter">
-                                {searchResults.length} Resultados para <span class="text-[#25D366]">"{rawSearch}"</span>
-                            </h1>
-                        </div>
-                        <a href="/" class="text-sm font-black text-gray-400 uppercase tracking-widest hover:text-gray-950 transition-colors flex items-center gap-2">
-                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                            </svg>
-                            Voltar para Home
-                        </a>
-                   </div>
-                   
-                   <ShowGroups grupos={searchResults} />
-                   
-                   {searchResults.length === 0 && (
-                        <div class="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-200 mt-12">
-                             <p class="text-6xl mb-6">🔍</p>
-                             <h3 class="text-2xl font-black text-gray-900 mb-2">Poxa, nada por aqui!</h3>
-                             <p class="text-gray-500 font-medium mb-10">Não encontramos nenhum grupo com esse nome. Tente outras palavras ou navegue nas categorias.</p>
-                             <a href="/categorias" class="inline-flex items-center px-8 py-4 bg-[#25D366] text-white rounded-2xl font-black hover:bg-[#075E54] transition-all shadow-lg active:scale-95">
-                                Ver Todas as Categorias
-                             </a>
-                        </div>
-                   )}
-                </div>
+                <>
+                    <p class="text-sm text-[#5b6660]"><a href="/" class="hover:text-[#0b6b3a] hover:underline">Início</a> · Busca</p>
+                    <h1 class="page-title mt-2">{searchResults.length} {searchResults.length === 1 ? "resultado" : "resultados"} para “{rawSearch}”</h1>
+                    <form action="/categorias" method="get" role="search" class="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row">
+                        <label class="sr-only" for="busca-categorias">Buscar grupos</label>
+                        <input id="busca-categorias" type="search" name="search" value={rawSearch} placeholder="Busque por nome, assunto ou categoria"
+                            class="!mt-0 min-h-12 flex-1 !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]" />
+                        <button type="submit" class="btn-primary min-h-12 px-7">Buscar</button>
+                    </form>
+                    <ShowGroups grupos={searchResults} />
+                    {searchResults.length === 0 && (
+                        <p class="meta-text mt-4">Tente outras palavras ou <a href="/categorias" class="font-semibold text-[#0b6b3a] hover:underline">navegue pelas categorias</a>.</p>
+                    )}
+                </>
             ) : (
-                <div class="text-center mb-16">
-                    <span class="text-[#25D366] font-black uppercase tracking-[0.2em] text-xs mb-3 block">Diretório Completo</span>
-                    <h1 class="text-4xl lg:text-6xl font-black text-gray-950 mb-6 tracking-tighter">
-                        Categorias de <span class="text-[#25D366]">Grupos</span>
-                    </h1>
-                    <p class="text-lg lg:text-xl text-gray-500 max-w-2xl mx-auto font-medium leading-relaxed">
-                        Explore nosso catálogo organizado e encontre as melhores comunidades ativas para participar agora.
-                    </p>
-                </div>
-
-                <div
-                    class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-6"
-                >
-                    {
-                        todasCategorias.map((cat) => (
-                            <a
-                                href={`/categorias/${cat.slug}`}
-                                class="bg-white p-6 lg:p-8 rounded-[2rem] shadow-sm border border-transparent hover:border-[#25D366]/20 hover:shadow-2xl hover:shadow-[#25D366]/10 hover:-translate-y-1 transition-all text-center group"
-                            >
-                                <div class="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-[#E8F8F5] transition-all duration-500 transform group-hover:rotate-6">
-                                    <span class="text-2xl font-black text-gray-400 group-hover:text-[#25D366] transition-colors">
-                                        {cat.label.charAt(0)}
-                                    </span>
-                                </div>
-                                <h3 class="font-black text-gray-950 text-base group-hover:text-[#25D366] transition-colors leading-tight truncate">
-                                    {cat.label}
-                                </h3>
-                            </a>
-                        ))
-                    }
-                </div>
+                <>
+                    <h1 class="page-title">Categorias de grupos</h1>
+                    <p class="mt-3 max-w-2xl text-base text-[#5b6660]">Escolha um tema para ver os grupos e canais disponíveis, ou busque pelo nome.</p>
+                    <form action="/categorias" method="get" role="search" class="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row">
+                        <label class="sr-only" for="busca-categorias">Buscar grupos</label>
+                        <input id="busca-categorias" type="search" name="search" placeholder="Busque por nome, assunto ou categoria"
+                            class="!mt-0 min-h-12 flex-1 !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]" />
+                        <button type="submit" class="btn-primary min-h-12 px-7">Buscar</button>
+                    </form>
+                    <div class="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+                        {categoriasPorGrupo.map((grupo) => (
+                            <section aria-label={grupo.grupo}>
+                                <h2 class="text-base font-semibold text-[#1c2420]">{grupo.grupo}</h2>
+                                <ul class="mt-2 divide-y divide-[#e3e6e2] border-y border-[#e3e6e2]">
+                                    {grupo.items.map((cat) => (
+                                        <li>
+                                            <a href={`/categorias/${cat.slug}`} class="flex min-h-11 items-center justify-between gap-2 py-1.5 text-[0.9375rem] transition-colors duration-200 hover:text-[#0b6b3a]">
+                                                {cat.label}<span aria-hidden="true" class="text-[#5b6660]">›</span>
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
+                        ))}
+                    </div>
+                </>
             )}
-        </Container>
-    </Section>
+        </div>
+    </Container>
 </Layout>

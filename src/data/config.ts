@@ -4,7 +4,7 @@ export const siteCurrency = "BRL";
 export const siteDomain = "gruposwhatsapp.online";
 export const siteName = "Grupos WhatsApp Online";
 export const siteSlogan = "Encontre grupos e canais de WhatsApp organizados por categoria.";
-export const themeColor = "#25D366"; // WhatsApp Green
+export const themeColor = "#0b6b3a"; // Verde profundo, usado só em ações
 export const unitSystem = "metric";
 export const defaultPaginationSize = 24;
 

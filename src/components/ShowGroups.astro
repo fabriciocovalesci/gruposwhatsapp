@@ -1,30 +1,21 @@
 ---
 import type { Grupo } from "~/lib/grupos";
 import GroupCard from "./GroupCard.astro";
-
-interface Props {
-    grupos: Grupo[];
-}
-
+interface Props { grupos: Grupo[]; }
 const { grupos } = Astro.props;
 ---
 
-{
-    grupos.length === 0 ? (
-        <div class="text-center py-16 bg-white rounded-2xl shadow-sm border border-gray-100 mt-8">
-            <p class="text-5xl mb-4">📭</p>
-            <h3 class="text-xl font-bold text-gray-900">
-                Nenhum grupo encontrado
-            </h3>
-            <p class="text-gray-500 mt-2">
-                Seja o primeiro a enviar um grupo para esta categoria!
-            </p>
-        </div>
-    ) : (
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-            {grupos.map((grupo) => (
-                <GroupCard grupo={grupo} />
-            ))}
-        </div>
-    )
-}
+{grupos.length === 0 ? (
+	<div class="mt-8 rounded-xl border border-dashed border-[#c9d4cc] bg-white px-6 py-12 text-center">
+		<h3 class="text-base font-semibold text-[#1c2420]">Nenhum grupo encontrado</h3>
+		<p class="meta-text mx-auto mt-2 max-w-sm">Ainda não há grupos aprovados aqui. Você pode enviar o primeiro ou navegar por outra categoria.</p>
+		<div class="mt-5 flex flex-wrap justify-center gap-3">
+			<a href="/enviar-grupo" class="btn-primary">Enviar grupo</a>
+			<a href="/categorias" class="btn-secondary">Ver categorias</a>
+		</div>
+	</div>
+) : (
+	<div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" data-grupos-grid>
+		{grupos.map((grupo) => <GroupCard grupo={grupo} />)}
+	</div>
+)}

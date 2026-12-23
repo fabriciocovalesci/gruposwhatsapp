@@ -3,163 +3,42 @@ import { siteName } from "~/data/config";
 import iconUsers from "~/assets/images/icons/social-media/grupo-de-usuarios.png";
 import { menuNavigation, menuMisc, menuService, menuLegal } from "~/data/menus";
 import NewsletterFooter from "./forms/NewsletterFooter.astro";
-import SocialMediaIcons from "./SocialMediaIcons.astro";
 const year = new Date().getFullYear();
+const columns = [menuNavigation, menuService, menuMisc, menuLegal];
 ---
 
-<footer class="bg-white border-t border-gray-100 text-gray-600">
-	<div class="container py-20 lg:py-32">
-		<div class="xl:grid xl:grid-cols-3 xl:gap-24">
-			<div class="space-y-8">
-				<a
-					href="/"
-					class="inline-block transition-transform hover:scale-105"
-				>
-					<div class="flex items-center gap-x-3">
-						<div
-							class="bg-gray-50 p-2 rounded-2xl shadow-sm border border-gray-100"
-						>
-							<div
-								class="colored-icon size-8 bg-[#25D366]"
-								style={`--icon-url: url(${iconUsers.src})`}
-							>
-							</div>
-						</div>
-						<span
-							class="font-black text-2xl lg:text-3xl text-gray-950 tracking-tighter"
-							>{siteName}
-						</span>
-					</div>
+<footer class="border-t border-[#e3e6e2] bg-white pb-20 lg:pb-0">
+	<div class="container py-12">
+		<div class="grid gap-10 lg:grid-cols-[1.2fr_2fr]">
+			<div>
+				<a href="/" class="inline-flex items-center gap-2.5">
+					<span class="flex size-9 items-center justify-center rounded-lg bg-[#eef5f0]">
+						<span class="colored-icon size-5 bg-[#0b6b3a]" style={`--icon-url: url(${iconUsers.src})`}></span>
+					</span>
+					<span class="text-lg font-bold tracking-tight text-[#1c2420]">Grupos WhatsApp</span>
 				</a>
-				<p class="text-gray-500 font-medium max-w-xs leading-relaxed">
-					Diretório de grupos e canais de WhatsApp organizados por categoria, para você encontrar comunidades do seu interesse.
-				</p>
-				<div class="flex gap-x-6">
-					<SocialMediaIcons />
+				<p class="meta-text mt-3 max-w-xs">Diretório de grupos e canais de WhatsApp organizados por categoria.</p>
+				<div class="mt-6 max-w-md">
+					<p class="text-[0.9375rem] font-semibold text-[#1c2420]">Receba os grupos em destaque</p>
+					<NewsletterFooter />
 				</div>
 			</div>
-			<div
-				class="mt-16 grid grid-cols-2 lg:grid-cols-4 gap-8 xl:col-span-2 xl:mt-0"
-			>
-				{
-					menuNavigation.items.length > 0 && (
-						<div>
-							<span class="text-xs font-bold text-gray-900 uppercase tracking-[0.2em] mb-8 block">
-								{menuNavigation.prettyName}
-							</span>
-							<ul role="list" class="space-y-4">
-								{menuNavigation.items.map((item) => (
-									<li>
-										<a
-											href={item.url}
-											class="text-sm font-bold transition hover:text-[#25D366]"
-										>
-											{item.name}
-										</a>
-									</li>
-								))}
-							</ul>
-						</div>
-					)
-				}
-				{
-					menuService.items.length > 0 && (
-						<div>
-							<span class="text-xs font-bold text-gray-900 uppercase tracking-[0.2em] mb-8 block">
-								{menuService.prettyName}
-							</span>
-							<ul role="list" class="space-y-4">
-								{menuService.items.map((item) => (
-									<li>
-										<a
-											href={item.url}
-											class="text-sm font-bold transition hover:text-[#25D366]"
-										>
-											{item.name}
-										</a>
-									</li>
-								))}
-							</ul>
-						</div>
-					)
-				}
-				{
-					menuMisc.items.length > 0 && (
-						<div>
-							<span class="text-xs font-bold text-gray-900 uppercase tracking-[0.2em] mb-8 block">
-								{menuMisc.prettyName}
-							</span>
-							<ul role="list" class="space-y-4">
-								{menuMisc.items.map((item) => (
-									<li>
-										<a
-											href={item.url}
-											class="text-sm font-bold transition hover:text-[#25D366]"
-										>
-											{item.name}
-										</a>
-									</li>
-								))}
-							</ul>
-						</div>
-					)
-				}
-				{
-					menuLegal.items.length > 0 && (
-						<div>
-							<span class="text-xs font-bold text-gray-900 uppercase tracking-[0.2em] mb-8 block">
-								{menuLegal.prettyName}
-							</span>
-							<ul role="list" class="space-y-4">
-								{menuLegal.items.map((item) => (
-									<li>
-										<a
-											href={item.url}
-											class="text-sm font-bold transition hover:text-[#25D366]"
-										>
-											{item.name}
-										</a>
-									</li>
-								))}
-							</ul>
-						</div>
-					)
-				}
-			</div>
+			<nav class="grid grid-cols-2 gap-8 sm:grid-cols-4" aria-label="Rodapé">
+				{columns.map((col) => (
+					<div>
+						<h2 class="text-sm font-semibold text-[#1c2420]">{col.prettyName}</h2>
+						<ul class="mt-3 space-y-1">
+							{col.items.map((item) => (
+								<li><a href={item.url} class="flex min-h-9 items-center text-sm text-[#5b6660] transition-colors duration-200 hover:text-[#0b6b3a]">{item.name}</a></li>
+							))}
+						</ul>
+					</div>
+				))}
+			</nav>
 		</div>
-
-		<div
-			class="mt-20 border-t border-gray-100 pt-12 lg:flex lg:items-center lg:justify-between gap-12"
-		>
-			<div class="max-w-md mb-8 lg:mb-0">
-				<span class="text-gray-950 font-bold text-xl tracking-tighter"
-					>Assine nossa Newsletter</span
-				>
-				<p class="mt-2 text-sm text-gray-500 font-medium">
-					As novidades, os melhores grupos e atualizações direto no
-					seu e-mail de forma gratuita.
-				</p>
-			</div>
-			<div class="flex-1 max-w-lg">
-				<NewsletterFooter />
-			</div>
-		</div>
-
-		<div
-			class="mt-12 border-t border-gray-100 pt-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6"
-		>
-			<p
-				class="text-xs font-bold text-gray-600 tracking-widest uppercase"
-			>
-				&copy; {year}
-				{siteName}. Todos os direitos reservados.
-			</p>
-			<div class="flex items-center gap-6">
-				<span
-					class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]"
-					>Feito com ❤️ para o Brasil</span
-				>
-			</div>
+		<div class="mt-10 flex flex-col gap-2 border-t border-[#e3e6e2] pt-6 text-sm text-[#5b6660] sm:flex-row sm:items-center sm:justify-between">
+			<p>© {year} {siteName}. Todos os direitos reservados.</p>
+			<p>Site independente, sem vínculo com o WhatsApp ou a Meta.</p>
 		</div>
 	</div>
 </footer>

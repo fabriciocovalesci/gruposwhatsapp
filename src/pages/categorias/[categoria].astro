@@ -1,6 +1,5 @@
 ---
 import Layout from "~/layouts/Layout.astro";
-import Section from "~/components/Section.astro";
 import Container from "~/components/Container.astro";
 import { siteDomain } from "~/data/config";
 import {
@@ -58,80 +57,109 @@ const breadcrumbSchema = {
     pageTitle={`Grupos de ${label} WhatsApp 2026 | Link para Entrar`}
     description={`Procurando por Grupos de ${label} WhatsApp? Confira nossa lista com os melhores links de grupos de whatsapp ${label.toLowerCase()} atualizados para 2026. Entre agora mesmo!`}
 >
-    <script
-        type="application/ld+json"
-        set:html={JSON.stringify(breadcrumbSchema)}
-    />
-    <Section class:list={"pt-6 pb-20 bg-white min-h-[70vh]"}>
-        <Container>
-            <div class="mb-10 text-center lg:text-left">
-                <h1
-                    class="text-2xl lg:text-4xl font-black text-gray-950 tracking-tight"
-                >
-                    {"Grupos de "}
-                    <span class="text-[#028b3a]">{label} no WhatsApp</span>
-                </h1>
-                <p class="text-sm text-gray-700 font-medium lg:max-w-xl">
-                    Procurando links? Encontre comunidades e
-                    participe dos principais grupos de {label.toLowerCase()} no WhatsApp
-                    atualizados.
-                </p>
-            </div>
-
-            <div
-                class="flex flex-col md:flex-row md:items-end justify-between mb-8 border-b border-gray-100 pb-6 gap-6"
-            >
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <Container>
+        <div class="py-8 lg:py-12">
+            <nav aria-label="Trilha de navegação" class="text-sm text-[#5b6660]">
+                <a href="/" class="hover:text-[#0b6b3a] hover:underline">Início</a>
+                <span aria-hidden="true"> · </span>
+                <a href="/categorias" class="hover:text-[#0b6b3a] hover:underline">Categorias</a>
+                <span aria-hidden="true"> · </span>
+                <span aria-current="page" class="font-medium text-[#1c2420]">{label}</span>
+            </nav>
+            <div class="mt-3 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <span
-                        class="text-[#028b3a] font-black uppercase tracking-[0.2em] text-[10px] mb-2 block"
-                        >Listagem de Grupos</span
-                    >
-                    <h2
-                        class="text-2xl lg:text-3xl font-black text-gray-950 tracking-tight"
-                    >
-                        {gruposDaCategoria.length} Disponíveis
-                    </h2>
+                    <h1 class="page-title">Grupos de {label} no WhatsApp</h1>
+                    <p class="mt-2 max-w-2xl text-base text-[#5b6660]">
+                        {gruposDaCategoria.length} {gruposDaCategoria.length === 1 ? "comunidade disponível" : "comunidades disponíveis"} nesta categoria.
+                    </p>
                 </div>
-                <a
-                    href="/enviar-grupo"
-                    class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-gray-900 text-white rounded-2xl font-black hover:bg-[#028b3a] transition-all shadow-xl active:scale-95 text-sm"
-                >
-                    + Divulgar Meu Grupo
-                </a>
+                <a href="/enviar-grupo" class="btn-secondary">Divulgar meu grupo</a>
             </div>
 
-            <ShowGroups grupos={gruposDaCategoria} />
-        </Container>
-    </Section>
-
-    <Section class:list={"bg-gray-50 py-20 lg:py-32"}>
-        <Container>
-            <div class="max-w-3xl mx-auto text-center">
-                <h2
-                    class="text-3xl lg:text-4xl font-black text-gray-950 mb-6 tracking-tight"
-                >
-                    Ainda procurando?
-                </h2>
-                <p class="text-gray-700 text-lg mb-12 font-medium">
-                    Navegue por outras categorias populares para encontrar
-                    exatamente o que deseja no WhatsApp.
-                </p>
-                <div class="flex flex-wrap justify-center gap-2">
-                    {
-                        todasCategorias
-                            .slice(0, 15)
-                            .filter((c) => c.slug !== categoria)
-                            .map((cat) => (
-                                <a
-                                    href={`/categorias/${cat.slug}`}
-                                    class="px-5 py-2.5 bg-white border border-gray-200 rounded-2xl text-sm text-gray-800 font-bold hover:bg-[#E8F8F5] hover:text-[#028b3a] hover:border-[#028b3a]/20 transition-all"
-                                >
-                                    {cat.label}
-                                </a>
-                            ))
-                    }
+            {gruposDaCategoria.length > 0 && (
+                <div class="mt-6 flex flex-wrap items-center gap-3 border-y border-[#e3e6e2] py-4">
+                    <div class="segmented" role="group" aria-label="Filtrar por tipo" id="filtro-tipo">
+                        <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+                        <button type="button" data-filtro="grupo" aria-pressed="false">Grupos</button>
+                        <button type="button" data-filtro="canal" aria-pressed="false">Canais</button>
+                    </div>
+                    <label class="flex items-center gap-2 text-sm font-medium text-[#5b6660]">
+                        Ordenar por
+                        <select id="ordenar-grupos" class="!mt-0 !w-auto min-h-11 !rounded-xl !border !border-[#c9d4cc] !px-3 !py-2 !text-[0.9375rem]">
+                            <option value="recentes">Mais recentes</option>
+                            <option value="destaque">Destaques primeiro</option>
+                            <option value="nome">Nome de A a Z</option>
+                        </select>
+                    </label>
+                    <p id="filtro-resumo" class="meta-text" role="status"></p>
                 </div>
+            )}
+
+            <div id="categoria-grupos">
+                <ShowGroups grupos={gruposDaCategoria} />
             </div>
-        </Container>
-    </Section>
+            <p id="filtro-vazio" class="meta-text mt-6 hidden">Nenhum item neste filtro. <button type="button" id="filtro-limpar" class="font-semibold text-[#0b6b3a] hover:underline">Mostrar todos</button></p>
+
+            <section class="mt-12 border-t border-[#e3e6e2] pt-8" aria-labelledby="outras-categorias">
+                <h2 id="outras-categorias" class="section-title">Outras categorias</h2>
+                <ul class="mt-4 grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-5">
+                    {todasCategorias.slice(0, 15).filter((c) => c.slug !== categoria).map((cat) => (
+                        <li class="border-b border-[#e3e6e2]">
+                            <a href={`/categorias/${cat.slug}`} class="flex min-h-11 items-center justify-between gap-2 py-1.5 text-[0.9375rem] transition-colors duration-200 hover:text-[#0b6b3a]">
+                                {cat.label}<span aria-hidden="true" class="text-[#5b6660]">›</span>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        </div>
+    </Container>
 </Layout>
+
+<script>
+    // Filtro e ordenação apenas sobre os cards já renderizados no servidor.
+    // Nenhuma consulta nova ao Firebase é feita aqui.
+    function initCategoriaFiltro() {
+        const wrap = document.getElementById("categoria-grupos");
+        const grupoBtns = document.querySelectorAll<HTMLButtonElement>("#filtro-tipo button");
+        const select = document.getElementById("ordenar-grupos") as HTMLSelectElement | null;
+        const resumo = document.getElementById("filtro-resumo");
+        const vazio = document.getElementById("filtro-vazio");
+        const limpar = document.getElementById("filtro-limpar");
+        if (!wrap || grupoBtns.length === 0) return;
+        const grid = wrap.querySelector<HTMLElement>("[data-grupos-grid]");
+        if (!grid) return;
+        const cards = Array.from(grid.querySelectorAll<HTMLElement>("[data-grupo-card]"));
+        let filtro = "todos";
+
+        function aplicar() {
+            const ordenados = [...cards].sort((a, b) => {
+                const modo = select?.value ?? "recentes";
+                if (modo === "nome") return (a.dataset.nome ?? "").localeCompare(b.dataset.nome ?? "", "pt-BR");
+                if (modo === "destaque") {
+                    const d = Number(b.dataset.destaque === "true") - Number(a.dataset.destaque === "true");
+                    if (d !== 0) return d;
+                }
+                return Number(b.dataset.criadoEm ?? 0) - Number(a.dataset.criadoEm ?? 0);
+            });
+            let visiveis = 0;
+            ordenados.forEach((card) => {
+                const mostrar = filtro === "todos" || card.dataset.tipo === filtro;
+                card.classList.toggle("hidden", !mostrar);
+                if (mostrar) visiveis += 1;
+                grid.appendChild(card);
+            });
+            grupoBtns.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.filtro === filtro)));
+            if (resumo) resumo.textContent = `${visiveis} de ${cards.length} exibidos`;
+            vazio?.classList.toggle("hidden", visiveis !== 0);
+        }
+
+        grupoBtns.forEach((btn) => btn.addEventListener("click", () => { filtro = btn.dataset.filtro ?? "todos"; aplicar(); }));
+        select?.addEventListener("change", aplicar);
+        limpar?.addEventListener("click", () => { filtro = "todos"; aplicar(); });
+        aplicar();
+    }
+    initCategoriaFiltro();
+    document.addEventListener("astro:page-load", initCategoriaFiltro);
+</script>

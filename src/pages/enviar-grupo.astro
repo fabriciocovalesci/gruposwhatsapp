@@ -1,6 +1,5 @@
 ---
 import Layout from "~/layouts/Layout.astro";
-import Section from "~/components/Section.astro";
 import Container from "~/components/Container.astro";
 import { todasCategorias, getLabelCategoria, getGrupoById } from "~/lib/grupos";
 
@@ -17,24 +16,22 @@ if (editId) {
         : "Enviar Grupo ou Canal - gruposwhatsapp.online"}
     description="Divulgue seu grupo ou canal de WhatsApp gratuitamente e comece a receber novos membros agora mesmo."
 >
-    <Section class:list={"bg-gray-50 py-12 lg:py-20 min-h-screen"}>
+    <div class="py-8 lg:py-12">
         <Container>
             {/* Header */}
-            <div class="text-center max-w-3xl mx-auto mb-16">
+            <div class="mx-auto mb-8 max-w-3xl text-center">
                 <h1
-                    class="text-3xl lg:text-5xl font-black text-gray-950 mb-4 tracking-tighter"
+                    class="page-title"
                 >
                     {editGrupo ? "Editar" : "Enviar"} Grupo ou <span
-                        class="text-[#028b3a]">Canal</span
+                        class="text-[#0b6b3a]">Canal</span
                     >
                 </h1>
-                <p class="text-gray-500 font-medium italic">
-                    "Divulgue seu link e receba novos membros em instantes."
-                </p>
+                <p class="mt-3 text-base text-[#5b6660]">Divulgue seu link gratuitamente. O cadastro passa por moderação antes de aparecer no diretório.</p>
             </div>
 
             <div
-                class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start justify-center"
+                class="grid grid-cols-1 items-start justify-center gap-6 lg:grid-cols-12"
             >
                 {/* Lateral: Preview Card */}
                 <div
@@ -45,54 +42,36 @@ if (editId) {
                     ]}
                 >
                     <div
-                        class="bg-white rounded-[2.5rem] shadow-2xl border border-gray-100 overflow-hidden relative"
+                        class="overflow-hidden rounded-xl border border-[#e3e6e2] bg-white"
                     >
                         <div class="p-6">
                             <div class="flex items-center gap-4 mb-5">
                                 <div class="relative">
                                     <img
                                         id="preview-img"
-                                        onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=G&background=028b3a&color=fff&size=128&bold=true&rounded=true'"
+                                        onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=G&background=0b6b3a&color=fff&size=128&bold=true&rounded=true'"
                                         src={editGrupo?.foto ||
-                                            "https://ui-avatars.com/api/?name=G&background=028b3a&color=fff&size=128&bold=true&rounded=true"}
+                                            "https://ui-avatars.com/api/?name=G&background=0b6b3a&color=fff&size=128&bold=true&rounded=true"}
                                         alt="Preview Avatar"
-                                        class="w-16 h-16 rounded-2xl object-cover bg-gray-50 shadow-sm"
+                                        class="size-[3.25rem] rounded-lg object-cover"
                                     />
                                     <div
-                                        class="absolute -bottom-1 -right-1 size-5 rounded-full border-2 border-white bg-[#028b3a] shadow-sm"
+                                        class="absolute -bottom-1 -right-1 size-5 rounded-full border-2 border-white bg-[#0b6b3a] shadow-sm"
                                     >
                                     </div>
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <div class="flex items-center gap-2 mb-1">
-                                        <span
-                                            class="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-lg bg-green-100 text-[#075E54]"
-                                            id="preview-tipo"
-                                            >{
-                                                editGrupo?.tipo?.toUpperCase() ||
-                                                    "GRUPO"
-                                            }
-                                        </span>
-                                        <span
-                                            class="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-lg bg-gray-50 text-gray-700"
-                                            id="preview-cat"
-                                            >{
-                                                getLabelCategoria(
-                                                    editGrupo?.categoria || ""
-                                                )?.toUpperCase() || "CATEGORIA"
-                                            }
-                                        </span>
-                                    </div>
                                     <h3
-                                        class="font-black text-gray-950 text-lg truncate leading-tight"
+                                        class="line-clamp-2 text-base font-semibold leading-snug"
                                         id="preview-nome"
                                     >
                                         {editGrupo?.nome || "Nome do Grupo"}
                                     </h3>
+                                    <p class="meta-text mt-1"><span id="preview-tipo">Grupo</span> · <span id="preview-cat">Categoria</span></p>
                                 </div>
                             </div>
                             <p
-                                class="text-gray-600 font-medium line-clamp-3 text-xs leading-relaxed mb-6"
+                                class="meta-text mt-3 line-clamp-2 leading-relaxed"
                                 id="preview-desc"
                             >
                                 {
@@ -101,28 +80,27 @@ if (editId) {
                                 }
                             </p>
                             <div
-                                class="w-full h-12 bg-[#028b3a] rounded-2xl flex items-center justify-center font-black text-white text-sm"
+                                class="btn-primary w-full"
                             >
-                                PARTICIPAR
+                                Participar
                             </div>
                         </div>
                         <div
-                            class="bg-gray-900 text-white text-[9px] font-black uppercase tracking-[0.2em] py-2 text-center"
+                            class="border-t border-[#e3e6e2] py-2 text-center text-sm text-[#5b6660]"
                         >
-                            Prévia do Card
+                            Prévia de como o grupo aparece
                         </div>
                     </div>
 
                     <div
-                        class="mt-8 bg-[#028b3a]/5 border border-[#028b3a]/20 p-6 rounded-3xl"
+                        class="mt-4 rounded-xl border border-[#e3e6e2] bg-white p-4"
                     >
                         <div class="flex gap-3">
-                            <span class="text-xl">🚀</span>
+
                             <div
-                                class="text-xs text-[#075E54] font-bold leading-relaxed"
+                                class="text-sm leading-relaxed text-[#5b6660]"
                             >
-                                Dica: Grupos com nomes claros e descrições
-                                detalhadas atraem mais membros engajados!
+                                Dica: nomes claros e descrições detalhadas atraem mais membros.
                             </div>
                         </div>
                     </div>
@@ -141,43 +119,43 @@ if (editId) {
                     {/* FEEDBACKS */}
                     <div
                         id="msg-erro"
-                        class="hidden mb-6 p-4 bg-red-50 text-red-800 rounded-2xl border border-red-200 font-bold text-xs"
+                        class="mb-4 hidden rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800"
                     >
                     </div>
 
                     <div
                         id="msg-sucesso"
-                        class="hidden text-center py-12 bg-white rounded-[2rem] shadow-xl border border-green-200"
+                        class="hidden rounded-xl border border-[#e3e6e2] bg-white px-6 py-12 text-center"
                     >
                         <p
                             id="success-text"
-                            class="text-md font-black text-gray-900 mb-8 px-6"
+                            class="mb-6 text-base font-semibold"
                         >
                             ✅ Recebido! Em breve estará no ar.
                         </p>
                         <a
                             href="/"
-                            class="inline-flex px-8 py-3 bg-[#028b3a] text-white rounded-xl font-black text-xs hover:bg-gray-950 transition-all shadow-sm uppercase tracking-widest"
+                            class="btn-primary"
                             >Explorar Grupos</a
                         >
                     </div>
 
                     <div
                         id="form-container"
-                        class="bg-white rounded-[2.5rem] shadow-xl border border-gray-100 p-8 lg:p-12"
+                        class="rounded-xl border border-[#e3e6e2] bg-white p-6 lg:p-8"
                     >
                         {/* STEP 1: VALIDAR LINK */}
                         <div
                             id="step-1"
-                            class:list={["transition-all", editId && "hidden"]}
+                            class:list={[editId && "hidden"]}
                         >
                             <h2
-                                class="text-2xl font-black text-gray-950 mb-2 font-Inter"
+                                class="section-title"
                             >
                                 Primeiro Passo
                             </h2>
                             <p
-                                class="text-gray-500 font-medium mb-8 text-sm italic"
+                                class="meta-text mb-6 mt-2"
                             >
                                 Insira o link para preenchermos os dados
                                 automaticamente.
@@ -187,14 +165,14 @@ if (editId) {
                                 <div>
                                     <label
                                         for="link-verify"
-                                        class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3"
+                                        class="mb-2 block text-sm font-semibold"
                                         >Link do Grupo ou Canal</label
                                     >
                                     <input
                                         type="url"
                                         id="link-verify"
                                         placeholder="https://chat.whatsapp.com/..."
-                                        class="w-full px-8 py-5 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-[#028b3a]/20 font-bold text-gray-800 transition-all text-lg"
+                                        class="!mt-0 min-h-12 w-full !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]"
                                         value={editGrupo?.link || ""}
                                     />
                                 </div>
@@ -202,7 +180,7 @@ if (editId) {
                                 <button
                                     type="button"
                                     id="btn-verify"
-                                    class="w-full py-5 bg-gray-950 text-white font-black text-xl rounded-3xl hover:bg-[#028b3a] transition-all active:scale-95 flex items-center justify-center gap-3"
+                                    class="btn-primary min-h-12 w-full text-base"
                                 >
                                     <span id="txt-verify">Validar Link</span>
                                     <svg
@@ -220,7 +198,7 @@ if (editId) {
                                 </button>
 
                                 <p
-                                    class="text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-relaxed"
+                                    class="text-center text-sm text-[#5b6660]"
                                 >
                                     Segurança: Verificamos se o convite está
                                     ativo antes de continuar.
@@ -231,13 +209,10 @@ if (editId) {
                         {/* STEP 2: COMPLETAR DADOS */}
                         <div
                             id="step-2"
-                            class:list={[
-                                "transition-all animate-in fade-in slide-in-from-right-4 duration-500",
-                                !editId && "hidden",
-                            ]}
+                            class:list={[!editId && "hidden"]}
                         >
                             <h2
-                                class="text-2xl font-black text-gray-950 mb-6 font-Inter"
+                                class="section-title mb-6"
                             >
                                 {
                                     editId
@@ -251,7 +226,7 @@ if (editId) {
                                     <button
                                         type="button"
                                         id="btn-back-step1"
-                                        class="mb-6 text-[10px] font-black text-[#028b3a] uppercase tracking-widest hover:underline flex items-center gap-1"
+                                        class="mb-5 inline-flex min-h-11 items-center text-sm font-semibold text-[#0b6b3a] hover:underline"
                                     >
                                         ← Voltar e trocar link
                                     </button>
@@ -269,7 +244,7 @@ if (editId) {
                                 {
                                     editId && (
                                         <div>
-                                            <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">
+                                            <label class="mb-2 block text-sm font-semibold">
                                                 Link do Grupo
                                             </label>
                                             <input
@@ -277,7 +252,7 @@ if (editId) {
                                                 name="link"
                                                 id="final-link"
                                                 required
-                                                class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold text-gray-800"
+                                                class="!mt-0 min-h-12 w-full !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]"
                                                 value={editGrupo?.link || ""}
                                             />
                                         </div>
@@ -300,13 +275,13 @@ if (editId) {
                                 >
                                     <div>
                                         <label
-                                            class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2"
+                                            class="mb-2 block text-sm font-semibold"
                                             >Tipo de Link</label
                                         >
                                         <select
                                             name="tipo"
                                             id="final-tipo"
-                                            class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold text-gray-800 cursor-pointer"
+                                            class="!mt-0 min-h-12 w-full !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]"
                                         >
                                             <option
                                                 value="grupo"
@@ -322,14 +297,14 @@ if (editId) {
                                     </div>
                                     <div>
                                         <label
-                                            class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2"
+                                            class="mb-2 block text-sm font-semibold"
                                             >Categoria</label
                                         >
                                         <select
                                             name="categoria"
                                             required
                                             id="final-cat"
-                                            class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold text-gray-800 cursor-pointer"
+                                            class="!mt-0 min-h-12 w-full !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]"
                                         >
                                             <option
                                                 value=""
@@ -356,7 +331,7 @@ if (editId) {
 
                                 <div>
                                     <label
-                                        class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2"
+                                        class="mb-2 block text-sm font-semibold"
                                         >Nome Exibido</label
                                     >
                                     <input
@@ -364,14 +339,14 @@ if (editId) {
                                         name="nome"
                                         id="final-nome"
                                         required
-                                        class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold text-gray-800"
+                                        class="!mt-0 min-h-12 w-full !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]"
                                         value={editGrupo?.nome || ""}
                                     />
                                 </div>
 
                                 <div>
                                     <label
-                                        class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2"
+                                        class="mb-2 block text-sm font-semibold"
                                         >Descrição Curta</label
                                     >
                                     <textarea
@@ -380,16 +355,16 @@ if (editId) {
                                         rows="3"
                                         required
                                         placeholder="Ex: O melhor grupo para colecionadores de moedas!"
-                                        class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold text-gray-800 resize-none"
+                                        class="!mt-0 w-full !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]"
                                         >{editGrupo?.descricao || ""}
                                     </textarea>
                                 </div>
 
                                 <div
-                                    class="bg-gray-50/50 p-4 rounded-[1.5rem] border border-gray-100"
+                                    class="rounded-xl border border-[#e3e6e2] p-4"
                                 >
                                     <label
-                                        class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3 italic"
+                                        class="mb-2 block text-sm font-semibold"
                                         >Quais são as regras? (Toque para
                                         ativar)</label
                                     >
@@ -425,7 +400,7 @@ if (editId) {
                                                                   ].includes(r)
                                                         }
                                                     />
-                                                    <span class="px-4 py-2 rounded-xl border border-gray-200 bg-white text-[10px] font-bold text-gray-500 uppercase tracking-tight transition-all peer-checked:bg-[#028b3a] peer-checked:text-white peer-checked:border-[#028b3a] group-hover:border-gray-300">
+                                                    <span class="inline-flex min-h-11 items-center rounded-lg border border-[#c9d4cc] bg-white px-3.5 py-2 text-sm font-medium text-[#5b6660] transition-colors duration-200 peer-checked:border-[#0b6b3a] peer-checked:bg-[#eef5f0] peer-checked:text-[#0b6b3a] group-hover:border-[#0b6b3a]">
                                                         {r}
                                                     </span>
                                                 </label>
@@ -436,20 +411,20 @@ if (editId) {
                                         name="regras_extras"
                                         rows="2"
                                         placeholder="Outras regras (uma por linha)..."
-                                        class="w-full px-4 py-3 bg-white border border-gray-100 rounded-xl text-xs font-medium text-gray-600 focus:ring-2 focus:ring-[#028b3a]/20 outline-none resize-none"
+                                        class="!mt-0 w-full !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]"
                                     ></textarea>
                                 </div>
 
                                 <div>
                                     <label
-                                        class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2"
+                                        class="mb-2 block text-sm font-semibold"
                                         >E-mail para Receber Avisos</label
                                     >
                                     <input
                                         type="email"
                                         name="email"
                                         placeholder="seu@email.com"
-                                        class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl font-bold text-gray-800"
+                                        class="!mt-0 min-h-12 w-full !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]"
                                         value={editGrupo?.email || ""}
                                     />
                                 </div>
@@ -457,7 +432,7 @@ if (editId) {
                                 <button
                                     type="submit"
                                     id="btn-enviar"
-                                    class="w-full py-5 bg-[#028b3a] text-white font-black text-xl rounded-3xl shadow-xl hover:shadow-[#028b3a]/30 transition-all active:scale-95"
+                                    class="btn-primary min-h-12 w-full text-base"
                                 >
                                     {
                                         editId
@@ -467,12 +442,12 @@ if (editId) {
                                 </button>
 
                                 <p
-                                    class="text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-relaxed"
+                                    class="text-center text-sm text-[#5b6660]"
                                 >
                                     Ao publicar, você concorda com nossos
-                                    <a href="/termos-de-uso" class="underline hover:text-[#028b3a]">termos de uso</a>
+                                    <a href="/termos-de-uso" class="font-medium text-[#0b6b3a] hover:underline">termos de uso</a>
                                     e
-                                    <a href="/politica-de-privacidade" class="underline hover:text-[#028b3a]">política de privacidade</a>.
+                                    <a href="/politica-de-privacidade" class="font-medium text-[#0b6b3a] hover:underline">política de privacidade</a>.
                                 </p>
                             </form>
                         </div>
@@ -480,7 +455,7 @@ if (editId) {
                 </div>
             </div>
         </Container>
-    </Section>
+    </div>
 </Layout>
 
 <script>
@@ -622,12 +597,12 @@ if (editId) {
                 const desc = finalDesc.value || "A descrição aparecerá aqui...";
                 if (pDesc) pDesc.textContent = desc;
                 if (pTipo)
-                    pTipo.textContent = (finalTipo.value || "").toUpperCase();
+                    pTipo.textContent = finalTipo.value === "canal" ? "Canal" : "Grupo";
                 if (pCat)
                     pCat.textContent =
                         finalCat.options[
                             finalCat.selectedIndex
-                        ]?.text.toUpperCase() || "CATEGORIA";
+                        ]?.text || "Categoria";
             });
         });
 
