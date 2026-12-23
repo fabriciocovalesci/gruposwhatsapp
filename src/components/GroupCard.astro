@@ -1,6 +1,7 @@
 ---
 import type { Grupo } from "~/lib/grupos";
 import { getLabelCategoria } from "~/lib/categorias";
+import { grupoPath } from "~/lib/grupo-url";
 
 interface Props { grupo: Grupo; }
 const { grupo } = Astro.props;
@@ -9,12 +10,22 @@ const tipoLabel = grupo.tipo === "canal" ? "Canal" : "Grupo";
 const iniciais = (grupo.nome ?? "G").trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "G";
 const criadoEmSegundos = (grupo.criadoEm as { seconds?: number } | undefined)?.seconds ?? 0;
 const membros = typeof grupo.membros === "number" && grupo.membros > 0 ? grupo.membros : null;
+const href = grupoPath(grupo);
+const cidadeUf = [grupo.cidade, grupo.uf].filter(Boolean).join("/");
+const revisadoSegundos = (grupo.revisadoEm as { seconds?: number } | undefined)?.seconds;
+const revisadoEm = revisadoSegundos ? new Date(revisadoSegundos * 1000).toLocaleDateString("pt-BR") : null;
+const reportHref = `mailto:contato@gruposwhatsapp.online?subject=${encodeURIComponent(`Reportar link: ${grupo.nome}`)}&body=${encodeURIComponent(`Olá, quero reportar o grupo "${grupo.nome}".\nPágina: https://gruposwhatsapp.online${href}\nMotivo: `)}`;
+const busca = [grupo.nome, grupo.descricao, categoriaLabel, grupo.cidade, grupo.uf].filter(Boolean).join(" ").toLowerCase();
 ---
 
 <article
 	class="p-card"
 	data-grupo-card
 	data-tipo={grupo.tipo}
+	data-categoria={grupo.categoria}
+	data-cidade={(grupo.cidade ?? "").toLowerCase()}
+	data-uf={(grupo.uf ?? "").toLowerCase()}
+	data-busca={busca}
 	data-destaque={grupo.destaque ? "true" : "false"}
 	data-criado-em={criadoEmSegundos}
 	data-membros={membros ?? 0}
@@ -26,18 +37,21 @@ const membros = typeof grupo.membros === "number" && grupo.membros > 0 ? grupo.m
 			{grupo.foto && <img src={grupo.foto} alt="" loading="lazy" width="48" height="48" onerror="this.remove()" />}
 		</span>
 		<div style="min-width:0;flex:1">
-			<h3 class="p-card-title"><a href={`/grupo/${grupo.id}`}>{grupo.nome}</a></h3>
+			<h3 class="p-card-title"><a href={href}>{grupo.nome}</a></h3>
 			<p class="p-card-meta">
-				{tipoLabel} · <a href={`/categorias/${grupo.categoria}`}>{categoriaLabel}</a>{grupo.destaque && <> · <span class="p-destaque">Destaque</span></>}
+				{tipoLabel} · <a href={`/categorias/${grupo.categoria}`}>{categoriaLabel}</a>{cidadeUf && <> · {cidadeUf}</>}{grupo.destaque && <> · <span class="p-destaque">Destaque</span></>}
 			</p>
 		</div>
 	</div>
 	{grupo.descricao && <p class="p-card-desc">{grupo.descricao}</p>}
-	{membros && <p class="p-card-stats">{membros.toLocaleString("pt-BR")} membros</p>}
+	{(membros || revisadoEm) && <p class="p-card-stats">{membros && `${membros.toLocaleString("pt-BR")} membros`}{membros && revisadoEm && " · "}{revisadoEm && `Link revisado em ${revisadoEm}`}</p>}
 	<div class="p-card-foot">
-		<button type="button" class="p-save" data-salvar-grupo={grupo.id} aria-pressed="false" aria-label={`Salvar ${grupo.nome} para voltar depois`}>
+		<button type="button" class="p-save" data-salvar-grupo={grupo.id} aria-pressed="false" aria-label={`Salvar ${grupo.nome} para voltar depois`} title="Salvar">
 			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
 		</button>
-		<a href={`/grupo/${grupo.id}`} aria-label={`Participar do grupo ${grupo.nome}`} class="p-btn p-participar">Participar</a>
+		<a href={reportHref} class="p-save" aria-label={`Reportar link do grupo ${grupo.nome}`} title="Reportar link">
+			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4h13l-2.5 4L17 12H4"/></svg>
+		</a>
+		<a href={href} aria-label={`Participar do grupo ${grupo.nome}`} class="p-btn p-participar">Participar</a>
 	</div>
 </article>

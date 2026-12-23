@@ -45,7 +45,7 @@ class="p-sticky" style="order:2"
                             </span>
                             <div style="min-width:0;flex:1">
                                 <h3 class="p-card-title" id="preview-nome">{editGrupo?.nome || "Nome do seu grupo"}</h3>
-                                <p class="p-card-meta"><span id="preview-tipo">Grupo</span> · <span id="preview-cat">Categoria</span></p>
+                                <p class="p-card-meta"><span id="preview-tipo">Grupo</span> · <span id="preview-cat">Categoria</span><span id="preview-cidade"></span></p>
                             </div>
                         </div>
                         <p class="p-card-desc" id="preview-desc">{editGrupo?.descricao || "A descrição que você escrever aparece aqui, em até duas linhas no card."}</p>
@@ -87,11 +87,10 @@ style="order:1;min-width:0"
                         <span class="p-success-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
                         <h2 class="section-title" id="success-text">Recebido</h2>
                         <p class="p-count" style="margin:10px auto 18px;max-width:34em">Seu grupo entrou na fila de revisão e já está salvo em Meus Grupos neste aparelho, para você acompanhar.</p>
-                        <a
-                            href="/meus-grupos"
-                            class="p-btn"
-                            >Ver em Meus Grupos</a
-                        >
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+                            <a href="/meus-grupos" class="p-btn">Ver em Meus Grupos</a>
+                            <a href="/planos" class="p-btn-ghost">Destacar após aprovação</a>
+                        </div>
                     </div>
 
                     <div
@@ -272,6 +271,18 @@ style="order:1;min-width:0"
                                     </div>
                                 </div>
 
+                                <div style="display:grid;grid-template-columns:1fr 96px;gap:12px">
+                                    <div class="p-field">
+                                        <label for="final-cidade">Cidade (opcional)</label>
+                                        <input type="text" name="cidade" id="final-cidade" maxlength="60" placeholder="Exemplo: Natal" value={editGrupo?.cidade || ""} />
+                                        <p class="hint">Ajuda quem procura grupos por cidade.</p>
+                                    </div>
+                                    <div class="p-field">
+                                        <label for="final-uf">UF</label>
+                                        <input type="text" name="uf" id="final-uf" maxlength="2" placeholder="RN" style="text-transform:uppercase" value={editGrupo?.uf || ""} />
+                                    </div>
+                                </div>
+
                                 <div class="p-field">
                                     <label
 
@@ -443,6 +454,9 @@ style="order:1;min-width:0"
         const finalCat = document.getElementById(
             "final-cat"
         ) as HTMLSelectElement;
+        const finalCidade = document.getElementById("final-cidade") as HTMLInputElement;
+        const finalUf = document.getElementById("final-uf") as HTMLInputElement;
+        const pCidade = document.getElementById("preview-cidade");
 
         // Preview elements
         const pNome = document.getElementById("preview-nome");
@@ -537,7 +551,7 @@ style="order:1;min-width:0"
         });
 
         // Real-time Preview logic
-        [finalNome, finalDesc, finalTipo, finalCat].forEach((el) => {
+        [finalNome, finalDesc, finalTipo, finalCat, finalCidade, finalUf].forEach((el) => {
             el?.addEventListener("input", () => {
                 if (pNome)
                     pNome.textContent = finalNome.value || "Nome do Grupo";
@@ -550,6 +564,10 @@ style="order:1;min-width:0"
                         finalCat.options[
                             finalCat.selectedIndex
                         ]?.text || "Categoria";
+                if (pCidade) {
+                    const cidadeUf = [finalCidade?.value.trim(), finalUf?.value.trim().toUpperCase()].filter(Boolean).join("/");
+                    pCidade.textContent = cidadeUf ? ` · ${cidadeUf}` : "";
+                }
             });
         });
 
@@ -602,6 +620,8 @@ style="order:1;min-width:0"
                     link: link,
                     foto: formData.get("foto") as string,
                     email: (formData.get("email") as string) || undefined,
+                    ...(((formData.get("cidade") as string) || "").trim() ? { cidade: ((formData.get("cidade") as string) || "").trim() } : {}),
+                    ...(((formData.get("uf") as string) || "").trim() ? { uf: ((formData.get("uf") as string) || "").trim().toUpperCase().slice(0, 2) } : {}),
                     regras: regras,
                 };
 

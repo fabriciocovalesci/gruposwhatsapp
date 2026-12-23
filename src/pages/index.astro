@@ -2,11 +2,7 @@
 import Layout from "~/layouts/Layout.astro";
 import Container from "~/components/Container.astro";
 import { siteName, siteDomain } from "~/data/config";
-import {
-	getGruposPaginados,
-	getGruposDestaque,
-	todasCategorias,
-} from "~/lib/grupos";
+import { getGruposAprovados, todasCategorias, ordenarCategoriasPorQuantidade } from "~/lib/grupos";
 import GroupCard from "~/components/GroupCard.astro";
 import CategoryTile from "~/components/CategoryTile.astro";
 
@@ -68,50 +64,44 @@ const faqSchema = {
 	})),
 };
 
-// 1. Busca os fixados (destaque)
-const fixados = await getGruposDestaque(10);
-const idsFixados = new Set(fixados.map((g) => g.id));
 
-// 2. Busca o primeiro lote normal (10)
-const { grupos: normalBatch, lastId: initialLastId } = await getGruposPaginados(
-	10
-);
-
-// 3. Combina: Fixados no topo + Lote normal (filtrando quem ja eh fixado)
-const recentes = normalBatch.filter((g) => !idsFixados.has(g.id));
-const categoriasPopulares = [
-	"amizade", "vagas", "achadinhos", "ofertas", "futebol", "divulgacao",
-	"namoro", "cidades", "figurinhas", "games", "compra-e-venda", "redes-sociais",
-].map((slug) => todasCategorias.find((c) => c.slug === slug)).filter(Boolean);
-const buscasFrequentes = ["Vagas", "Achadinhos", "Futebol"];
-const hasMore = normalBatch.length === 10;
+const grupos = await getGruposAprovados();
+const total = grupos.length;
+const contagem = new Map<string, number>();
+for (const g of grupos) contagem.set(g.categoria, (contagem.get(g.categoria) ?? 0) + 1);
+const categoriasComGrupos = [...contagem.values()].filter((n) => n > 0).length;
+const destaques = grupos.filter((g) => g.destaque);
+const categoriasOrdenadas = ordenarCategoriasPorQuantidade(todasCategorias, contagem);
+const categoriasPopulares = categoriasOrdenadas.filter((c) => (contagem.get(c.slug) ?? 0) > 0).slice(0, 8);
+const cidadesReais = [...new Map(grupos.filter((g) => g.cidade).map((g) => [`${g.cidade}/${g.uf ?? ""}`, { cidade: g.cidade!, uf: g.uf ?? "", total: grupos.filter((x) => x.cidade === g.cidade && (x.uf ?? "") === (g.uf ?? "")).length }])).values()].sort((a,b)=>b.total-a.total).slice(0,10);
+const cidadesBusca = ["São Paulo","Rio de Janeiro","Belo Horizonte","Salvador","Fortaleza","Natal","Recife","Curitiba","Brasília","Goiânia"];
+const categoriasFiltro = categoriasOrdenadas.filter((c) => (contagem.get(c.slug) ?? 0) > 0);
 ---
 
 <Layout
-	pageTitle="gruposwhatsapp.online - Links de Grupos de WhatsApp"
-	description="Encontre os melhores links de grupos de WhatsApp, canais, namoro, amizade e muito mais. Mande seu grupo e consiga mais membros gratis!"
+	pageTitle="Grupos de WhatsApp por categoria e cidade | gruposwhatsapp.online"
+	description={`Encontre ${total} grupos e canais de WhatsApp aprovados por categoria e cidade. Participe grátis, sem conta, ou divulgue seu grupo.`}
 >
 	<script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
-
 	<Container>
-		<div class="p-home">
-			<h1 class="p-h1-home">Encontre grupos e canais de WhatsApp</h1>
-			<p class="p-lead">Busque pelo tema ou abra uma categoria. Os links são revisados e você não precisa de conta para participar.</p>
-			<form action="/categorias" method="get" role="search" class="p-search">
+		<section class="p-banner" aria-labelledby="titulo-home">
+			<h1 id="titulo-home" class="p-h1-home">Encontre grupos e canais de WhatsApp</h1>
+			<p class="p-lead">Busque pelo tema, abra uma categoria ou procure por cidade. Sem conta para participar.</p>
+			<form id="busca-banner" role="search" class="p-search">
 				<label class="sr-only" for="busca-home">Buscar grupos</label>
 				<span class="p-search-field">
 					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-					<input id="busca-home" type="search" name="search" placeholder="Buscar por tema, por exemplo: vagas" />
+					<input id="busca-home" type="search" placeholder="Buscar por tema, por exemplo: achadinhos" autocomplete="off" />
 				</span>
 				<button type="submit">Buscar</button>
 			</form>
-			<p class="p-frequentes">
-				<span>Buscas frequentes:</span>
-				{buscasFrequentes.map((termo) => (
-					<a href={`/categorias?search=${encodeURIComponent(termo)}`}>{termo}</a>
-				))}
+			<p class="p-trust-line">
+				<span><strong>{total}</strong> grupos aprovados</span>
+				<span><strong>{categoriasComGrupos}</strong> categorias com grupos</span>
+				<a href="/como-revisamos">Como revisamos</a>
+				<a href="/cidades">Grupos por cidade</a>
 			</p>
-		</div>
+		</section>
 
 		<section class="p-section" aria-labelledby="categorias-populares">
 			<div class="p-section-head">
@@ -119,63 +109,104 @@ const hasMore = normalBatch.length === 10;
 				<a href="/categorias">Ver todas</a>
 			</div>
 			<ul class="p-cat-grid">
-				{categoriasPopulares.map((cat, i) => cat && (
-					<CategoryTile slug={cat.slug} label={cat.label} extra={i >= 4} />
+				{categoriasPopulares.map((cat, i) => (
+					<CategoryTile slug={cat.slug} label={cat.label} count={contagem.get(cat.slug) ?? 0} extra={i >= 4} />
 				))}
 			</ul>
 		</section>
 
-		{fixados.length > 0 && (
+		<section class="p-section" aria-labelledby="grupos-cidade">
+			<div class="p-section-head">
+				<h2 id="grupos-cidade" class="section-title">Grupos por cidade</h2>
+				<a href="/cidades">Ver todas as cidades</a>
+			</div>
+			{cidadesReais.length > 0 ? (
+				<ul class="p-city-grid">
+					{cidadesReais.map((c) => (
+						<li><a class="p-city-link" href={`/cidades?cidade=${encodeURIComponent(c.cidade)}${c.uf ? `&uf=${c.uf}` : ""}`}>{c.cidade}{c.uf && `/${c.uf}`}<span>{c.total}</span></a></li>
+					))}
+				</ul>
+			) : (
+				<>
+					<p class="p-lead-sm">Procure grupos que citam uma cidade no nome ou na descrição. Grupos novos já podem informar cidade e UF no envio.</p>
+					<ul class="p-city-grid">
+						{cidadesBusca.map((cidade) => (
+							<li><a class="p-city-link" href={`/cidades?cidade=${encodeURIComponent(cidade)}`}>{cidade}</a></li>
+						))}
+					</ul>
+				</>
+			)}
+		</section>
+
+		{destaques.length > 0 && (
 			<section class="p-section" aria-labelledby="grupos-destaque">
 				<div class="p-section-head">
 					<h2 id="grupos-destaque" class="section-title">Grupos em destaque</h2>
-					<span class="aux">Selecionados pela equipe e identificados no card.</span>
+					<span class="aux">Identificados no card. <a href="/planos">Como destacar</a></span>
 				</div>
 				<div class="p-cards">
-					{fixados.map((grupo) => <GroupCard grupo={grupo} />)}
+					{destaques.map((grupo) => <GroupCard grupo={grupo} />)}
 				</div>
 			</section>
 		)}
 
-		<section class="p-section" aria-labelledby="grupos-recentes">
+		<section class="p-section" aria-labelledby="todos-grupos" id="todos">
 			<div class="p-section-head">
-				<h2 id="grupos-recentes" class="section-title">Adicionados recentemente</h2>
-				<a href="/categorias">Explorar categorias</a>
+				<h2 id="todos-grupos" class="section-title">Todos os grupos</h2>
+				<span class="aux" id="todos-resumo" role="status"></span>
 			</div>
-			{recentes.length === 0 ? (
-				<div class="p-empty">
-					<h3>Nenhum grupo recente</h3>
-					<p>Navegue pelas categorias para encontrar comunidades.</p>
-					<a href="/categorias" class="p-btn">Explorar categorias</a>
+			<div class="p-filter-panel" aria-label="Filtrar grupos">
+				<div class="p-filter-row">
+					<div class="p-filter-field">
+						<label for="filtro-busca">Buscar</label>
+						<input id="filtro-busca" type="search" placeholder="Nome, tema ou cidade" autocomplete="off" />
+					</div>
+					<div class="p-filter-field">
+						<label for="filtro-categoria">Categoria</label>
+						<select id="filtro-categoria">
+							<option value="">Todas</option>
+							{categoriasFiltro.map((c) => <option value={c.slug}>{c.label} ({contagem.get(c.slug)})</option>)}
+						</select>
+					</div>
+					<div class="p-filter-field">
+						<label for="filtro-cidade">Cidade ou UF</label>
+						<input id="filtro-cidade" type="search" placeholder="Ex.: Natal ou RN" autocomplete="off" />
+					</div>
+					<div class="p-filter-field">
+						<label for="filtro-ordem">Ordenar</label>
+						<select id="filtro-ordem">
+							<option value="recentes">Mais recentes</option>
+							<option value="destaque">Destaques primeiro</option>
+							<option value="nome">Nome A-Z</option>
+						</select>
+					</div>
 				</div>
-			) : (
-				<div id="grupos-grid" class="p-cards" data-last-id={initialLastId} data-has-more={hasMore ? "true" : "false"}>
-					{recentes.map((grupo) => <GroupCard grupo={grupo} />)}
+				<div class="p-filter-row">
+					<div class="p-segmented" role="group" aria-label="Filtrar por tipo" id="filtro-tipo">
+						<button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+						<button type="button" data-filtro="grupo" aria-pressed="false">Grupos</button>
+						<button type="button" data-filtro="canal" aria-pressed="false">Canais</button>
+					</div>
+					<button type="button" id="limpar-filtros" class="p-btn-ghost hidden">Limpar filtros</button>
 				</div>
-			)}
-			<div id="loading-trigger" class:list={["p-count", !hasMore && "hidden"]} style="text-align:center;padding-block:24px" role="status">
-				Carregando mais grupos
 			</div>
+			<div id="todos-grid" class="p-cards">
+				{grupos.map((grupo) => <GroupCard grupo={grupo} />)}
+			</div>
+			<div id="todos-vazio" class="p-empty hidden">
+				<h3>Nenhum grupo com esses filtros</h3>
+				<p>Limpe os filtros ou envie um grupo dessa categoria ou cidade.</p>
+				<a href="/enviar-grupo" class="p-btn">Enviar grupo</a>
+			</div>
+			<div class="p-load-more"><button type="button" id="carregar-mais" class="p-btn-ghost">Carregar mais grupos</button></div>
 		</section>
 
 		<section class="p-section" aria-labelledby="como-funciona">
 			<h2 id="como-funciona" class="section-title">Como funciona</h2>
 			<div class="p-steps">
-				<div class="p-step">
-					<p class="p-step-n">Passo 1</p>
-					<h3>Busque ou escolha uma categoria</h3>
-					<p>Use a busca no topo da página ou abra uma categoria com grupos ativos.</p>
-				</div>
-				<div class="p-step">
-					<p class="p-step-n">Passo 2</p>
-					<h3>Toque em Participar</h3>
-					<p>Você vai direto para o WhatsApp. Não precisa criar conta neste site.</p>
-				</div>
-				<div class="p-step">
-					<p class="p-step-n">Passo 3</p>
-					<h3>Salve para voltar depois</h3>
-					<p>Grupos salvos e enviados ficam em Meus Grupos, neste aparelho.</p>
-				</div>
+				<div class="p-step"><p class="p-step-n">Passo 1</p><h3>Busque ou escolha uma categoria</h3><p>Use a busca, uma categoria ou uma cidade para encontrar grupos ativos.</p></div>
+				<div class="p-step"><p class="p-step-n">Passo 2</p><h3>Toque em Participar</h3><p>Você vai direto para o WhatsApp. Não precisa criar conta neste site.</p></div>
+				<div class="p-step"><p class="p-step-n">Passo 3</p><h3>Salve para voltar depois</h3><p>Grupos salvos e enviados ficam em Meus Grupos, neste aparelho.</p></div>
 			</div>
 		</section>
 
@@ -183,9 +214,12 @@ const hasMore = normalBatch.length === 10;
 			<div class="p-cta">
 				<div>
 					<h2 id="divulgue" class="section-title">Tem um grupo ou canal?</h2>
-					<p>Divulgue grátis para quem está procurando. O envio passa por revisão antes de aparecer no site.</p>
+					<p>Divulgue grátis para quem está procurando. Depois da aprovação, você pode destacar dentro da categoria.</p>
 				</div>
-				<a href="/enviar-grupo" class="p-btn">Enviar meu grupo</a>
+				<div style="display:flex;flex-wrap:wrap;gap:8px">
+					<a href="/enviar-grupo" class="p-btn">Enviar meu grupo</a>
+					<a href="/planos" class="p-btn-ghost">Ver planos</a>
+				</div>
 			</div>
 		</section>
 
@@ -204,80 +238,64 @@ const hasMore = normalBatch.length === 10;
 </Layout>
 
 <script>
-	import { getLabelCategoria } from "~/lib/categorias";
-
-	function escapeHtml(value: unknown): string {
-		return String(value ?? "").replace(/[&<>"']/g, (c) => ({
-			"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-		}[c] as string));
-	}
-
-	function initInfiniteScroll() {
-		const grid = document.getElementById("grupos-grid");
-		const trigger = document.getElementById("loading-trigger");
-		if (!grid || !trigger || grid.dataset.scrollInit === "true") return;
-		grid.dataset.scrollInit = "true";
-
-		let lastId = grid.dataset.lastId;
-		let hasMore = grid.dataset.hasMore === "true";
-		let isLoading = false;
-
-		const observer = new IntersectionObserver(async (entries) => {
-			if (!entries[0].isIntersecting || !hasMore || isLoading) return;
-			isLoading = true;
-			try {
-				const res = await fetch(`/api/grupos-paginados.json?limit=10&lastId=${lastId}`);
-				const data = await res.json();
-				if (data.grupos?.length > 0) {
-					data.grupos.forEach((grupo: any) => grid.appendChild(createCard(grupo)));
-					lastId = data.lastId;
-					hasMore = data.grupos.length === 10;
-					if (!hasMore) trigger.classList.add("hidden");
-				} else {
-					hasMore = false;
-					trigger.classList.add("hidden");
+	function normalizar(v: string) { return v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
+	function initTodos() {
+		const grid = document.getElementById("todos-grid");
+		if (!grid || grid.dataset.init === "true") return;
+		grid.dataset.init = "true";
+		const cards = Array.from(grid.querySelectorAll<HTMLElement>("[data-grupo-card]"));
+		const busca = document.getElementById("filtro-busca") as HTMLInputElement;
+		const categoria = document.getElementById("filtro-categoria") as HTMLSelectElement;
+		const cidade = document.getElementById("filtro-cidade") as HTMLInputElement;
+		const ordem = document.getElementById("filtro-ordem") as HTMLSelectElement;
+		const resumo = document.getElementById("todos-resumo");
+		const vazio = document.getElementById("todos-vazio");
+		const limpar = document.getElementById("limpar-filtros");
+		const mais = document.getElementById("carregar-mais");
+		const tipoBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("#filtro-tipo button"));
+		let tipo = "todos";
+		let limite = 12;
+		const params = new URLSearchParams(location.search);
+		if (params.get("search")) busca.value = params.get("search") ?? "";
+		if (params.get("cidade")) cidade.value = params.get("cidade") ?? "";
+		function aplicar() {
+			const termo = normalizar(busca.value);
+			const termoCidade = normalizar(cidade.value);
+			const ordenados = [...cards].sort((a,b) => {
+				if (ordem.value === "nome") return (a.dataset.nome ?? "").localeCompare(b.dataset.nome ?? "", "pt-BR");
+				if (ordem.value === "destaque") {
+					const d = Number(b.dataset.destaque === "true") - Number(a.dataset.destaque === "true");
+					if (d) return d;
 				}
-			} catch (err) {
-				console.error(err);
-			} finally {
-				isLoading = false;
-			}
-		}, { rootMargin: "200px" });
-		observer.observe(trigger);
-
-		function createCard(grupo: any) {
-			const article = document.createElement("article");
-			article.className = "p-card";
-			const labelCat = getLabelCategoria(grupo.categoria) || grupo.categoria;
-			const tipoLabel = grupo.tipo === "canal" ? "Canal" : "Grupo";
-			const iniciais = String(grupo.nome ?? "G").trim().split(/\s+/).slice(0, 2).map((p: string) => p[0]?.toUpperCase()).join("") || "G";
-			const membros = typeof grupo.membros === "number" && grupo.membros > 0
-				? `<p class="p-card-stats">${grupo.membros.toLocaleString("pt-BR")} membros</p>` : "";
-			article.innerHTML = `
-				<div class="p-card-top">
-					<span class="p-avatar" aria-hidden="true">${escapeHtml(iniciais)}${grupo.foto ? `<img src="${escapeHtml(grupo.foto)}" alt="" loading="lazy" width="48" height="48" onerror="this.remove()" />` : ""}</span>
-					<div style="min-width:0;flex:1">
-						<h3 class="p-card-title"><a href="/grupo/${escapeHtml(grupo.id)}">${escapeHtml(grupo.nome)}</a></h3>
-						<p class="p-card-meta">${tipoLabel} · <a href="/categorias/${escapeHtml(grupo.categoria)}">${escapeHtml(labelCat)}</a>${grupo.destaque ? ' · <span class="p-destaque">Destaque</span>' : ""}</p>
-					</div>
-				</div>
-				${grupo.descricao ? `<p class="p-card-desc">${escapeHtml(grupo.descricao)}</p>` : ""}
-				${membros}
-				<div class="p-card-foot">
-					<button type="button" class="p-save" data-salvar-grupo="${escapeHtml(grupo.id)}" aria-pressed="false" aria-label="Salvar ${escapeHtml(grupo.nome)} para voltar depois"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
-					<a href="/grupo/${escapeHtml(grupo.id)}" aria-label="Participar do grupo ${escapeHtml(grupo.nome)}" class="p-btn p-participar">Participar</a>
-				</div>`;
-			try {
-				const salvos = JSON.parse(localStorage.getItem("grupos_salvos") || "[]");
-				const btn = article.querySelector("[data-salvar-grupo]");
-				if (btn && Array.isArray(salvos)) btn.setAttribute("aria-pressed", String(salvos.includes(grupo.id)));
-			} catch {}
-			return article;
+				return Number(b.dataset.criadoEm ?? 0) - Number(a.dataset.criadoEm ?? 0);
+			});
+			let encontrados = 0;
+			ordenados.forEach((card) => {
+				const okBusca = !termo || normalizar(card.dataset.busca ?? "").includes(termo);
+				const okCat = !categoria.value || card.dataset.categoria === categoria.value;
+				const okTipo = tipo === "todos" || card.dataset.tipo === tipo;
+				const okCidade = !termoCidade || normalizar(card.dataset.cidade ?? "") === termoCidade || normalizar(card.dataset.uf ?? "") === termoCidade || normalizar(card.dataset.busca ?? "").includes(termoCidade);
+				const mostrar = okBusca && okCat && okTipo && okCidade;
+				if (mostrar) encontrados += 1;
+				card.classList.toggle("hidden", !mostrar || encontrados > limite);
+				grid.appendChild(card);
+			});
+			tipoBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filtro === tipo)));
+			if (resumo) resumo.textContent = `Mostrando ${Math.min(limite, encontrados)} de ${encontrados} grupos`;
+			vazio?.classList.toggle("hidden", encontrados !== 0);
+			mais?.classList.toggle("hidden", encontrados <= limite);
+			limpar?.classList.toggle("hidden", !(busca.value || categoria.value || cidade.value || tipo !== "todos"));
+		}
+		[busca, cidade].forEach((el) => el.addEventListener("input", () => { limite = 12; aplicar(); }));
+		[categoria, ordem].forEach((el) => el.addEventListener("change", () => { limite = 12; aplicar(); }));
+		tipoBtns.forEach((b) => b.addEventListener("click", () => { tipo = b.dataset.filtro ?? "todos"; limite = 12; aplicar(); }));
+		mais?.addEventListener("click", () => { limite += 12; aplicar(); });
+		limpar?.addEventListener("click", () => { busca.value=""; cidade.value=""; categoria.value=""; tipo="todos"; limite=12; aplicar(); });
+		const form = document.getElementById("busca-banner");
+		const inputBanner = document.getElementById("busca-home") as HTMLInputElement;
+		form?.addEventListener("submit", (e) => { e.preventDefault(); busca.value = inputBanner.value; limite = 12; aplicar(); document.getElementById("todos")?.scrollIntoView({ behavior: "smooth" }); });
+		aplicar();
 	}
-
-	}
-
-	initInfiniteScroll();
-	document.addEventListener("astro:after-swap", initInfiniteScroll);
-	document.addEventListener("astro:page-load", initInfiniteScroll);
+	initTodos();
+	document.addEventListener("astro:page-load", initTodos);
 </script>

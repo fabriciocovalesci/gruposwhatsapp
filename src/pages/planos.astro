@@ -1,0 +1,45 @@
+---
+import Layout from "~/layouts/Layout.astro";
+import Container from "~/components/Container.astro";
+const planos = [
+  { nome: "Impulso", preco: "R$ 14,90", periodo: "7 dias", itens: ["Destaque identificado dentro da categoria", "Selo Destaque no card", "Ativação após revisão do grupo"] },
+  { nome: "Destaque", preco: "R$ 24,90", periodo: "15 dias", destaque: true, itens: ["Tudo do Impulso", "Prioridade na seção de destaques quando houver vaga", "Relatório simples de cliques ao final"] },
+  { nome: "Premium", preco: "R$ 49,90", periodo: "30 dias", itens: ["Tudo do Destaque", "Período maior para testar a categoria", "Relatório simples de cliques ao final"] },
+];
+---
+<Layout pageTitle="Planos de destaque para grupos de WhatsApp | gruposwhatsapp.online" description="Destaque seu grupo dentro da categoria, identificado no card, com ativação após revisão.">
+  <Container>
+    <div class="p-page">
+      <p class="p-breadcrumb"><a href="/">Início</a> · Planos</p>
+      <h1 class="page-title" style="margin-top:14px">Destaque seu grupo</h1>
+      <p class="p-lead-sm">O envio continua grátis. O destaque é identificado no card, aparece dentro da categoria do grupo e só é ativado depois da revisão. Não prometemos quantidade de membros.</p>
+      <div class="p-plans">
+        {planos.map((plano) => (
+          <article class:list={["p-plan", plano.destaque && "featured"]}>
+            <h3>{plano.nome}</h3>
+            <p class="p-price">{plano.preco} <span>/ {plano.periodo}</span></p>
+            <ul>{plano.itens.map((item) => <li>{item}</li>)}</ul>
+            <a class="p-btn" href={`mailto:contato@gruposwhatsapp.online?subject=${encodeURIComponent(`Plano ${plano.nome} para meu grupo`)}&body=${encodeURIComponent("Olá, quero destacar meu grupo. Nome do grupo: \nCategoria: \nLink da página no site: ")}`}>Falar para ativar</a>
+          </article>
+        ))}
+      </div>
+      <section class="p-section">
+        <div class="p-cta">
+          <div>
+            <h2 class="section-title">Ainda não enviou seu grupo?</h2>
+            <p>Envie grátis primeiro. Depois da aprovação, fale com a gente para ativar o destaque via Pix.</p>
+          </div>
+          <a href="/enviar-grupo" class="p-btn">Enviar meu grupo</a>
+        </div>
+      </section>
+      <div class="p-prose">
+        <h2>Como funciona</h2>
+        <ul>
+          <li>Grupo fora das regras não é publicado, mesmo pagando. Nesse caso, o valor não é cobrado ou é devolvido.</li>
+          <li>O destaque fica identificado e não aparece disfarçado em outra categoria.</li>
+          <li>Pagamento e ativação são combinados por contato nesta fase, sem checkout automático.</li>
+        </ul>
+      </div>
+    </div>
+  </Container>
+</Layout>
