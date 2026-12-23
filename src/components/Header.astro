@@ -18,13 +18,13 @@ const bottomNav = [
 ];
 ---
 
-<header class="sticky top-0 z-50 border-b border-[#e3e6e2] bg-white/95 backdrop-blur">
-	<div class="container flex h-16 items-center justify-between gap-4">
+<header class="sticky top-0 z-40 border-b border-[#e3e6e2] bg-white">
+	<div class="container flex h-14 items-center justify-between gap-4 lg:h-16">
 		<a href="/" class="flex shrink-0 items-center gap-2.5" aria-label={siteName}>
 			<span class="flex size-9 items-center justify-center rounded-lg bg-[#eef5f0]">
 				<span class="colored-icon size-5 bg-[#0b6b3a]" style={`--icon-url: url(${iconUsers.src})`}></span>
 			</span>
-			<span class="text-lg font-bold tracking-tight text-[#1c2420]">Grupos WhatsApp</span>
+			<span class="text-base font-bold tracking-tight text-[#1c2420] lg:text-lg">Grupos WhatsApp</span>
 		</a>
 		<nav class="hidden items-center gap-8 lg:flex" aria-label="Navegação principal">
 			{menuMain.map((item) => (
@@ -38,8 +38,9 @@ const bottomNav = [
 			<svg xmlns="http://www.w3.org/2000/svg" class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" /></svg>
 		</button>
 	</div>
+</header>
 
-	<div id="mobile-menu" class="fixed inset-0 z-50 translate-x-full overflow-y-auto bg-white transition-transform duration-200 lg:hidden" aria-hidden="true">
+<div id="mobile-menu" class="fixed inset-0 z-[60] translate-x-full overflow-y-auto bg-white transition-transform duration-200 lg:hidden" aria-hidden="true">
 		<div class="container py-4">
 			<div class="flex h-12 items-center justify-between">
 				<span class="text-lg font-bold tracking-tight">Grupos WhatsApp</span>
@@ -68,18 +69,17 @@ const bottomNav = [
 		</div>
 	</div>
 
-	<nav class="fixed inset-x-0 bottom-0 z-50 border-t border-[#e3e6e2] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Navegação inferior">
+<nav class="fixed inset-x-0 bottom-0 z-40 border-t border-[#e3e6e2] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Navegação inferior">
 		<div class="grid grid-cols-4">
 			{bottomNav.map((item) => (
 				<a href={item.url} aria-current={isActive(item.url) ? "page" : undefined}
-					class:list={["flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.8125rem] transition-colors duration-200", isActive(item.url) ? "font-semibold text-[#0b6b3a]" : "font-medium text-[#5b6660]"]}>
-					<svg xmlns="http://www.w3.org/2000/svg" class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d={item.icon} /></svg>
+					class:list={["flex min-h-[3.25rem] flex-col items-center justify-center gap-0.5 text-xs transition-colors duration-200", isActive(item.url) ? "font-semibold text-[#0b6b3a]" : "font-medium text-[#5b6660]"]}>
+					<svg xmlns="http://www.w3.org/2000/svg" class="size-[1.125rem]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d={item.icon} /></svg>
 					{item.label}
 				</a>
 			))}
 		</div>
-	</nav>
-</header>
+</nav>
 
 <script>
 	document.addEventListener("astro:page-load", () => {

@@ -185,17 +185,17 @@ h6 {
 
 h1,
 .h1 {
-	@apply text-5xl lg:text-6xl;
+	@apply text-[1.625rem] leading-tight lg:text-4xl;
 }
 
 h2,
 .h2 {
-	@apply text-4xl lg:text-5xl;
+	@apply text-[1.25rem] leading-snug lg:text-3xl;
 }
 
 h3,
 .h3 {
-	@apply text-3xl lg:text-4xl;
+	@apply text-lg leading-snug lg:text-2xl;
 }
 
 h4,
@@ -490,7 +490,9 @@ body {
 	font-size: 1rem;
 	font-variant-numeric: tabular-nums;
 }
-p { line-height: 1.65; }
+p { line-height: 1.6; }
+/* Espaço para a barra inferior fixa não cobrir conteúdo/rodapé no mobile. */
+@media (max-width: 1023px) { body { padding-bottom: calc(3.25rem + env(safe-area-inset-bottom)); } }
 ::selection { background: var(--color-accent-soft); }
 a, button { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
@@ -512,9 +514,9 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 .btn-secondary:hover { border-color: var(--color-accent); color: var(--color-accent); }
 .meta-text { font-size: .875rem; color: var(--color-muted); }
-.page-title { font-size: 1.75rem; line-height: 1.2; letter-spacing: -.02em; font-weight: 700; }
+.page-title { font-size: 1.625rem; line-height: 1.2; letter-spacing: -.02em; font-weight: 700; }
 @media (min-width: 1024px) { .page-title { font-size: 2.25rem; } }
-.section-title { font-size: 1.375rem; line-height: 1.3; letter-spacing: -.01em; font-weight: 700; }
+.section-title { font-size: 1.25rem; line-height: 1.3; letter-spacing: -.01em; font-weight: 700; }
 .segmented {
 	display: inline-flex; padding: .25rem; gap: .25rem; border-radius: .75rem;
 	background: #eceeec; border: 1px solid var(--color-line);
@@ -528,3 +530,9 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Páginas institucionais: prose do tema antigo era grande demais no mobile. */
+.prose h2 { font-size: 1.25rem; line-height: 1.3; margin: 1.75rem 0 .625rem; }
+.prose h3 { font-size: 1.0625rem; line-height: 1.35; margin: 1.375rem 0 .5rem; }
+.prose p, .prose li { font-size: 1rem; line-height: 1.65; }
+.prose p { margin: 0 0 .875rem; }

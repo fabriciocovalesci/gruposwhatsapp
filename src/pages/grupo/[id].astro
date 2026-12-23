@@ -71,7 +71,7 @@ const schemaGraph = {
     )}
 
     <Container>
-        <div class="mx-auto max-w-3xl py-8 lg:py-12">
+        <div class="mx-auto max-w-3xl py-6 lg:py-12">
             <nav aria-label="Trilha de navegação" class="text-sm text-[#5b6660]">
                 <a href="/" class="hover:text-[#0b6b3a] hover:underline">Início</a>
                 <span aria-hidden="true"> · </span>
@@ -80,27 +80,27 @@ const schemaGraph = {
                 <span aria-current="page" class="font-medium text-[#1c2420]">{grupo.nome}</span>
             </nav>
 
-            <article class="mt-5 rounded-xl border border-[#e3e6e2] bg-white p-6 lg:p-8">
-                <div class="flex flex-col gap-5 sm:flex-row sm:items-start">
-                    <img src={avatarUrl} alt="" width="96" height="96"
+            <article class="mt-4 rounded-xl border border-[#e3e6e2] bg-white p-5 lg:p-8">
+                <div class="flex items-start gap-4">
+                    <img src={avatarUrl} alt="" width="64" height="64"
                         onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=G&background=0b6b3a&color=fff&size=256&bold=true&rounded=true'"
-                        class="size-24 shrink-0 rounded-xl object-cover" />
+                        class="size-16 shrink-0 rounded-xl object-cover sm:size-20" />
                     <div class="min-w-0 flex-1">
                         <h1 class="page-title">{grupo.nome}</h1>
-                        <p class="meta-text mt-2">
+                        <p class="mt-1.5 text-sm text-[#5b6660]">
                             {grupo.tipo === "canal" ? "Canal" : "Grupo"} · <a href={`/categorias/${grupo.categoria}`} class="hover:text-[#0b6b3a] hover:underline">{categoriaLabel}</a>{grupo.destaque ? " · Destaque" : ""}{typeof grupo.membros === "number" && grupo.membros > 0 ? ` · ${grupo.membros.toLocaleString("pt-BR")} membros` : ""}
                         </p>
-                        {grupo.descricao && <p class="mt-3 text-base leading-relaxed text-[#5b6660]">{grupo.descricao}</p>}
-                        <a href={grupo.link} target="_blank" rel="nofollow noopener noreferrer" class="btn-primary mt-5 min-h-12 w-full px-8 text-base sm:w-auto">
+                        {grupo.descricao && <p class="mt-2.5 text-[0.9375rem] leading-relaxed text-[#5b6660]">{grupo.descricao}</p>}
+                        <a href={grupo.link} target="_blank" rel="nofollow noopener noreferrer" class="btn-primary mt-4 min-h-12 w-full px-6 text-base sm:w-auto">
                             Entrar no {grupo.tipo === "canal" ? "canal" : "grupo"}
                         </a>
                         <p class="meta-text mt-3">Você será levado ao convite oficial no WhatsApp.</p>
                     </div>
                 </div>
 
-                <div class="mt-8 flex justify-center border-t border-[#e3e6e2] pt-6">
+                <div class="mt-6 border-t border-[#e3e6e2] pt-4">
 <div
-                        class="px-8 lg:px-12 py-6 border-t border-gray-100 flex justify-center bg-gray-50/50 min-h-[100px]"
+                        class="flex min-h-[100px] max-w-full justify-center overflow-hidden"
                     >
                         <script
                             async="async"
@@ -115,7 +115,7 @@ const schemaGraph = {
                 </div>
 
                 {grupo.regras && grupo.regras.length > 0 && (
-                    <section class="mt-8 border-t border-[#e3e6e2] pt-6" aria-labelledby="regras">
+                    <section class="mt-6 border-t border-[#e3e6e2] pt-5" aria-labelledby="regras">
                         <h2 id="regras" class="section-title">Regras da comunidade</h2>
                         <ul class="mt-3 list-disc space-y-1.5 pl-5 text-[0.9375rem] leading-relaxed text-[#5b6660]">
                             {grupo.regras.map((regra) => <li>{regra}</li>)}
@@ -124,12 +124,12 @@ const schemaGraph = {
                 )}
             </article>
 
-            <div class="mt-6 grid gap-4 sm:grid-cols-2">
-                <section class="rounded-xl border border-[#e3e6e2] bg-white p-5" aria-labelledby="seguranca">
+            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                <section class="rounded-xl border border-[#e3e6e2] bg-white p-4 sm:p-5" aria-labelledby="seguranca">
                     <h2 id="seguranca" class="text-base font-semibold">Dica de segurança</h2>
                     <p class="meta-text mt-2 leading-relaxed">Nunca compartilhe dados pessoais nem faça transferências dentro de grupos desconhecidos. O administrador nunca pedirá sua senha ou código de confirmação.</p>
                 </section>
-                <section class="rounded-xl border border-[#e3e6e2] bg-white p-5" aria-labelledby="como-funciona">
+                <section class="rounded-xl border border-[#e3e6e2] bg-white p-4 sm:p-5" aria-labelledby="como-funciona">
                     <h2 id="como-funciona" class="text-base font-semibold">Como funciona</h2>
                     <p class="meta-text mt-2 leading-relaxed">Ao tocar em entrar, o WhatsApp abre na tela do convite. Se o link tiver expirado, volte e procure outro grupo na categoria {categoriaLabel}.</p>
                 </section>

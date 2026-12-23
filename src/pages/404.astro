@@ -17,21 +17,21 @@ const categoriasPopulares = [
 	description="A página que você procura não existe ou foi movida. Busque grupos de WhatsApp por categoria no gruposwhatsapp.online."
 	noindex
 >
-	<div class="py-12 lg:py-16">
+	<div class="py-8 lg:py-16">
 		<Container>
 			<div class="mx-auto max-w-2xl text-center">
 				<p class="meta-text mb-3">Erro 404</p>
 				<h1 class="page-title mb-4">Página não encontrada</h1>
-				<p class="mb-8 text-base leading-relaxed text-[#5b6660]">
+				<p class="mb-6 text-[0.9375rem] leading-relaxed text-[#5b6660]">
 					O endereço que você acessou não existe ou foi movido. Busque um grupo pelo nome ou navegue pelas categorias populares.
 				</p>
-				<form action="/categorias" method="get" class="flex flex-col sm:flex-row gap-3 max-w-xl mx-auto mb-12">
+				<form action="/categorias" method="get" class="flex gap-2 max-w-xl mx-auto mb-8">
 					<label for="busca-404" class="sr-only">Buscar grupos</label>
-					<input id="busca-404" type="text" name="search" placeholder="Ex.: vagas, futebol, achadinhos..." class="!mt-0 min-h-12 flex-1 !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]" />
-					<button type="submit" class="btn-primary min-h-12 px-7">Buscar</button>
+					<input id="busca-404" type="text" name="search" placeholder="Ex.: vagas, futebol, achadinhos..." class="!mt-0 min-h-12 min-w-0 flex-1 !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]" />
+					<button type="submit" class="btn-primary min-h-12 shrink-0 px-5">Buscar</button>
 				</form>
 				<h2 class="text-base font-semibold">Categorias populares</h2>
-				<div class="mx-auto mb-10 mt-4 grid max-w-xl grid-cols-2 gap-x-6 text-left">
+				<div class="mx-auto mb-8 mt-3 grid max-w-xl grid-cols-2 gap-x-6 text-left">
 					{categoriasPopulares.map((cat) => (
 						<a href={`/categorias/${cat.slug}`} class="flex min-h-11 items-center justify-between border-b border-[#e3e6e2] py-1.5 text-[0.9375rem] transition-colors duration-200 hover:text-[#0b6b3a]">{cat.label}</a>
 					))}

@@ -94,18 +94,16 @@ const hasMore = normalBatch.length === 10;
 
 	<section class="border-b border-[#e3e6e2] bg-white">
 		<Container>
-			<div class="mx-auto max-w-3xl py-10 lg:py-14">
+			<div class="mx-auto max-w-3xl py-6 lg:py-12">
 				<h1 class="page-title text-center">Encontre grupos de WhatsApp</h1>
-				<p class="mx-auto mt-3 max-w-xl text-center text-base text-[#5b6660]">
-					Grupos e canais organizados por categoria. Busque pelo tema ou navegue pelas categorias.
-				</p>
-				<form action="/categorias" method="get" role="search" class="mt-6 flex flex-col gap-3 sm:flex-row">
+				<p class="mx-auto mt-2 max-w-xl text-center text-[0.9375rem] leading-snug text-[#5b6660]">Grupos e canais organizados por categoria.</p>
+				<form action="/categorias" method="get" role="search" class="mt-4 flex gap-2">
 					<label class="sr-only" for="busca-home">Buscar grupos</label>
-					<input id="busca-home" type="search" name="search" placeholder="Busque por nome, assunto ou categoria"
-						class="!mt-0 min-h-12 flex-1 !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]" />
-					<button type="submit" class="btn-primary min-h-12 px-7">Buscar</button>
+					<input id="busca-home" type="search" name="search" placeholder="Buscar grupo ou categoria"
+						class="!mt-0 min-h-12 min-w-0 flex-1 !rounded-xl !border !border-[#c9d4cc] !px-4 !py-2.5 !text-base focus:!outline-[#0b6b3a]" />
+					<button type="submit" class="btn-primary min-h-12 shrink-0 px-5">Buscar</button>
 				</form>
-				<p class="mt-4 text-center text-sm text-[#5b6660]">
+				<p class="mt-3 overflow-x-auto whitespace-nowrap text-center text-[0.8125rem] text-[#5b6660] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 					Buscas frequentes:
 					{buscasFrequentes.map((termo, i) => (
 						<>{i > 0 && <span aria-hidden="true"> · </span>}<a class="font-medium text-[#0b6b3a] hover:underline" href={`/categorias?search=${encodeURIComponent(termo)}`}>{termo}</a></>
@@ -116,15 +114,15 @@ const hasMore = normalBatch.length === 10;
 	</section>
 
 	<Container>
-		<section class="py-8 lg:py-10" aria-labelledby="categorias-populares">
+		<section class="py-6 lg:py-10" aria-labelledby="categorias-populares">
 			<div class="flex items-baseline justify-between gap-4">
 				<h2 id="categorias-populares" class="section-title">Categorias populares</h2>
 				<a href="/categorias" class="shrink-0 text-sm font-semibold text-[#0b6b3a] hover:underline">Ver todas as {todasCategorias.length}</a>
 			</div>
-			<ul class="mt-4 grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-4">
+			<ul class="mt-3 grid grid-cols-2 gap-x-5 sm:grid-cols-3 lg:grid-cols-4">
 				{categoriasPopulares.map((cat) => cat && (
 					<li class="border-b border-[#e3e6e2]">
-						<a href={`/categorias/${cat.slug}`} class="flex min-h-12 items-center justify-between gap-2 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[#0b6b3a]">
+						<a href={`/categorias/${cat.slug}`} class="flex min-h-11 items-center justify-between gap-2 py-1.5 text-sm font-medium transition-colors duration-200 hover:text-[#0b6b3a]">
 							{cat.label}<span aria-hidden="true" class="text-[#5b6660]">›</span>
 						</a>
 					</li>
@@ -133,15 +131,15 @@ const hasMore = normalBatch.length === 10;
 		</section>
 
 		{fixados.length > 0 && (
-			<section class="border-t border-[#e3e6e2] py-8 lg:py-10" aria-labelledby="grupos-destaque">
+			<section class="border-t border-[#e3e6e2] py-6 lg:py-10" aria-labelledby="grupos-destaque">
 				<h2 id="grupos-destaque" class="section-title">Grupos em destaque</h2>
-				<div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				<div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{fixados.map((grupo) => <GroupCard grupo={grupo} />)}
 				</div>
 			</section>
 		)}
 
-		<section class="border-t border-[#e3e6e2] py-8 lg:py-10" aria-labelledby="grupos-recentes">
+		<section class="border-t border-[#e3e6e2] py-6 lg:py-10" aria-labelledby="grupos-recentes">
 			<div class="flex items-baseline justify-between gap-4">
 				<h2 id="grupos-recentes" class="section-title">Grupos recentes</h2>
 				<a href="/categorias" class="shrink-0 text-sm font-semibold text-[#0b6b3a] hover:underline">Explorar categorias</a>
@@ -149,7 +147,7 @@ const hasMore = normalBatch.length === 10;
 			{recentes.length === 0 ? (
 				<p class="meta-text mt-4">Nenhum grupo recente no momento. Navegue pelas categorias para encontrar comunidades.</p>
 			) : (
-				<div id="grupos-grid" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+				<div id="grupos-grid" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
 					data-last-id={initialLastId} data-has-more={hasMore ? "true" : "false"}>
 					{recentes.map((grupo) => <GroupCard grupo={grupo} />)}
 				</div>
@@ -162,17 +160,17 @@ const hasMore = normalBatch.length === 10;
 			</div>
 		</section>
 
-		<section class="border-t border-[#e3e6e2] py-8 lg:py-10" aria-labelledby="divulgue">
-			<div class="flex flex-col items-start justify-between gap-4 rounded-xl border border-[#e3e6e2] bg-white p-6 sm:flex-row sm:items-center">
+		<section class="border-t border-[#e3e6e2] py-6 lg:py-10" aria-labelledby="divulgue">
+			<div class="flex flex-col items-start justify-between gap-4 rounded-xl border border-[#e3e6e2] bg-white p-5 sm:flex-row sm:items-center">
 				<div>
 					<h2 id="divulgue" class="section-title">Tem um grupo ou canal?</h2>
-					<p class="meta-text mt-1">Divulgue gratuitamente. O cadastro passa por moderação antes de aparecer no diretório.</p>
+					<p class="mt-0.5 text-[0.8125rem] leading-snug text-[#5b6660]">Divulgue gratuitamente. O cadastro passa por moderação antes de aparecer no diretório.</p>
 				</div>
 				<a href="/enviar-grupo" class="btn-primary shrink-0">Enviar meu grupo</a>
 			</div>
 		</section>
 
-		<section class="border-t border-[#e3e6e2] py-8 lg:py-10" aria-labelledby="perguntas">
+		<section class="border-t border-[#e3e6e2] py-6 lg:py-10" aria-labelledby="perguntas">
 			<h2 id="perguntas" class="section-title">Perguntas frequentes</h2>
 			<div class="mt-4 divide-y divide-[#e3e6e2] border-y border-[#e3e6e2]">
 				{faqItems.map((item) => (
@@ -240,18 +238,18 @@ const hasMore = normalBatch.length === 10;
 			const membros = typeof grupo.membros === "number" && grupo.membros > 0
 				? ` · ${grupo.membros.toLocaleString("pt-BR")} membros` : "";
 			article.innerHTML = `
-				<div class="flex items-start gap-3.5">
+				<div class="flex items-start gap-3">
 					<img src="${escapeHtml(avatarUrl)}" alt="" loading="lazy" width="52" height="52"
 						onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=G&background=0b6b3a&color=fff&size=128&bold=true&rounded=true'"
-						class="size-[3.25rem] shrink-0 rounded-lg object-cover" />
+						class="size-12 shrink-0 rounded-lg object-cover" />
 					<div class="min-w-0 flex-1">
-						<h3 class="line-clamp-2 text-base font-semibold leading-snug text-[#1c2420]">${escapeHtml(grupo.nome)}</h3>
-						<p class="meta-text mt-1">${tipoLabel} · <a href="/categorias/${escapeHtml(grupo.categoria)}" class="hover:text-[#0b6b3a] hover:underline">${escapeHtml(labelCat)}</a>${grupo.destaque ? " · Destaque" : ""}${membros}</p>
+						<h3 class="line-clamp-2 text-[0.9375rem] font-semibold leading-snug text-[#1c2420]">${escapeHtml(grupo.nome)}</h3>
+						<p class="mt-0.5 text-[0.8125rem] leading-snug text-[#5b6660]">${tipoLabel} · <a href="/categorias/${escapeHtml(grupo.categoria)}" class="hover:text-[#0b6b3a] hover:underline">${escapeHtml(labelCat)}</a>${grupo.destaque ? " · Destaque" : ""}${membros}</p>
 					</div>
 				</div>
-				${grupo.descricao ? `<p class="mt-3 line-clamp-2 text-sm leading-relaxed text-[#5b6660]">${escapeHtml(grupo.descricao)}</p>` : ""}
-				<div class="mt-auto pt-4">
-					<a href="/grupo/${escapeHtml(grupo.id)}" aria-label="Participar do grupo ${escapeHtml(grupo.nome)}" class="btn-primary w-full">Participar</a>
+				${grupo.descricao ? `<p class="mt-2 line-clamp-2 text-sm leading-normal text-[#5b6660]">${escapeHtml(grupo.descricao)}</p>` : ""}
+				<div class="mt-auto flex justify-end pt-3">
+					<a href="/grupo/${escapeHtml(grupo.id)}" aria-label="Participar do grupo ${escapeHtml(grupo.nome)}" class="btn-primary !min-h-10 px-5 text-sm">Participar</a>
 				</div>`;
 			return article;
 		}
