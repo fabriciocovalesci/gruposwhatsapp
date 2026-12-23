@@ -44,7 +44,7 @@ export async function enviarEmailNotificacao(status: 'aprovado' | 'rejeitado' | 
             <div style="background-color: ${isAprovado ? '#f0fdf4' : '#fef2f2'}; border: 1px solid ${isAprovado ? '#dcfce7' : '#fee2e2'}; padding: 24px; border-radius: 16px; margin-bottom: 32px;">
                 <p style="font-size: 16px; font-weight: 600; color: ${isAprovado ? '#166534' : '#991b1b'}; margin: 0;">
                     ${isAprovado
-            ? '✨ Seu grupo foi APROVADO e já está disponível para milhares de usuários!'
+            ? '✨ Seu grupo foi APROVADO e já está disponível para os visitantes do site!'
             : '❌ Infelizmente seu grupo não foi aprovado na nossa moderação.'}
                 </p>
             </div>

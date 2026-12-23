@@ -1,20 +1,18 @@
-# TODO List
+# TODO
 
-## High Priority
+## Correções e SEO
+- [ ] Verificar periodicamente links de convite e remover os quebrados
+- [ ] Deduplicar grupos por link de convite na moderação
+- [ ] Podar do sitemap categorias sem grupos até serem povoadas
+- [ ] Slug descritivo na URL do grupo, com redirect da URL atual
+- [ ] Texto e FAQ próprios nas categorias com mais oferta
 
-## Medium Priority
-- [ ] Create landing pages for about, contact, etc.
-- [ ] Create landing pages for services
-- [ ] Related cars widget
-- [ ] Create lightbox for slider images
+## Confiança e retenção
+- [ ] Botão de denúncia na página do grupo
+- [ ] Compartilhar grupo (WhatsApp, copiar link)
+- [ ] Selo com data da última verificação do link
 
-## Low Priority
-- [ ] Allow multiple selections (color, models, etc.)
-- [ ] Update README with theme info
-- [ ] Widget for insurance calculator
-- [ ] Widget for car trade-in valuation
-- [ ] Widget for seller information
-- [ ] Translation support
-
-## Bugs
-- [ ] Fix FF mobile scripts (faq, share button)
+## Monetização (depois da fundação)
+- [ ] Medir cliques em "Entrar" por grupo e categoria
+- [ ] Destaque pago via Pix para quem divulga grupo
+- [ ] Afiliados rotulados nas categorias de ofertas

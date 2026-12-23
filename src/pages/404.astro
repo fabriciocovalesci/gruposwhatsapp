@@ -2,26 +2,42 @@
 import Layout from "~/layouts/Layout.astro";
 import Section from "~/components/Section.astro";
 import Container from "~/components/Container.astro";
-import Heading from "~/components/Heading.astro";
+
+const categoriasPopulares = [
+	{ slug: "amizade", label: "Amizade" },
+	{ slug: "vagas", label: "Vagas de Empregos" },
+	{ slug: "achadinhos", label: "Achadinhos" },
+	{ slug: "ofertas", label: "Ofertas" },
+	{ slug: "futebol", label: "Futebol" },
+	{ slug: "divulgacao", label: "Divulgação" },
+];
 ---
 
-<Layout pageTitle="404" noindex>
-	<Section>
+<Layout
+	pageTitle="Página não encontrada - gruposwhatsapp.online"
+	description="A página que você procura não existe ou foi movida. Busque grupos de WhatsApp por categoria no gruposwhatsapp.online."
+	noindex
+>
+	<Section class:list={"bg-gray-50 py-16 lg:py-24 min-h-[70vh]"}>
 		<Container>
-			<div class="mx-auto flex w-full max-w-7xl flex-auto flex-col justify-center px-6 py-24 sm:py-64 lg:px-8">
-				<p class="text-base font-semibold">404</p>
-
-				<Heading>
-					<h1 slot="heading-title">Page not found</h1>
-					<p slot="heading-content">Sorry, we couldn't find the page you were looking for.</p>
-				</Heading>
-
-				<div class="mt-10">
-					<a href="/" class="hover:underline font-bold">
-						<span aria-hidden="true">←</span>
-						Back to home
-					</a>
+			<div class="mx-auto max-w-2xl text-center">
+				<p class="text-sm font-black uppercase tracking-[0.2em] text-[#028b3a] mb-4">Erro 404</p>
+				<h1 class="text-3xl lg:text-5xl font-black text-gray-950 tracking-tight mb-6">Página não encontrada</h1>
+				<p class="text-lg text-gray-600 font-medium leading-relaxed mb-10">
+					O endereço que você acessou não existe ou foi movido. Busque um grupo pelo nome ou navegue pelas categorias populares.
+				</p>
+				<form action="/categorias" method="get" class="flex flex-col sm:flex-row gap-3 max-w-xl mx-auto mb-12">
+					<label for="busca-404" class="sr-only">Buscar grupos</label>
+					<input id="busca-404" type="text" name="search" placeholder="Ex.: vagas, futebol, achadinhos..." class="flex-1 px-6 py-4 bg-white rounded-2xl border border-gray-200 text-gray-800 font-semibold" />
+					<button type="submit" class="px-8 py-4 bg-[#028b3a] text-white rounded-2xl font-black hover:bg-[#075E54] transition-all active:scale-95">Buscar</button>
+				</form>
+				<h2 class="text-sm font-black uppercase tracking-widest text-gray-500 mb-4">Categorias populares</h2>
+				<div class="flex flex-wrap justify-center gap-2 mb-12">
+					{categoriasPopulares.map((cat) => (
+						<a href={`/categorias/${cat.slug}`} class="px-5 py-2.5 bg-white border border-gray-200 rounded-2xl text-sm text-gray-800 font-bold hover:bg-[#E8F8F5] hover:text-[#028b3a] transition-all">{cat.label}</a>
+					))}
 				</div>
+				<a href="/" class="font-black text-[#028b3a] hover:underline">← Voltar para a página inicial</a>
 			</div>
 		</Container>
 	</Section>

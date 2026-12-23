@@ -52,6 +52,7 @@ if (editId) {
                                 <div class="relative">
                                     <img
                                         id="preview-img"
+                                        onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=G&background=028b3a&color=fff&size=128&bold=true&rounded=true'"
                                         src={editGrupo?.foto ||
                                             "https://ui-avatars.com/api/?name=G&background=028b3a&color=fff&size=128&bold=true&rounded=true"}
                                         alt="Preview Avatar"
@@ -468,8 +469,10 @@ if (editId) {
                                 <p
                                     class="text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-relaxed"
                                 >
-                                    Ao publicar, você concorda com nossos termos
-                                    de uso e privacidade.
+                                    Ao publicar, você concorda com nossos
+                                    <a href="/termos-de-uso" class="underline hover:text-[#028b3a]">termos de uso</a>
+                                    e
+                                    <a href="/politica-de-privacidade" class="underline hover:text-[#028b3a]">política de privacidade</a>.
                                 </p>
                             </form>
                         </div>

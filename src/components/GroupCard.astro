@@ -9,7 +9,7 @@ interface Props {
 const { grupo } = Astro.props;
 
 const avatarUrl =
-    grupo.foto ??
+    grupo.foto ||
     `https://ui-avatars.com/api/?name=${encodeURIComponent(
         grupo.nome?.slice(0, 2) ?? "G"
     )}&background=${
@@ -45,6 +45,8 @@ const categoriaLabel = getLabelCategoria(grupo.categoria) || grupo.categoria;
             <div class="relative">
                 <img
                     src={avatarUrl}
+                    onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=G&background=128C7E&color=fff&size=128&bold=true&rounded=true'"
+                    loading="lazy"
                     alt={grupo.nome}
                     class="w-16 h-16 rounded-3xl object-cover border-2 border-gray-50 flex-shrink-0 group-hover:scale-110 transition-transform duration-500 shadow-sm"
                 />
@@ -72,11 +74,11 @@ const categoriaLabel = getLabelCategoria(grupo.categoria) || grupo.categoria;
                         {categoriaLabel}
                     </span>
                 </div>
-                <h5
+                <h3
                     class="font-black text-gray-950 text-lg truncate group-hover:text-[#028b3a] transition-colors leading-tight"
                 >
                     {grupo.nome}
-                </h5>
+                </h3>
             </div>
         </div>
 

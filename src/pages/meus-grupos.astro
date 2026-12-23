@@ -149,7 +149,7 @@ const siteName = "gruposwhatsapp.online";
                                         ) +
                                         "&background=028b3a&color=fff&size=128&bold=true&rounded=true"
                                 }" 
-                                     class="size-20 rounded-[1.5rem] object-cover border-4 border-gray-50 shadow-md"
+                                     onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=G&background=028b3a&color=fff&size=128&bold=true&rounded=true'" alt="" loading="lazy" class="size-20 rounded-[1.5rem] object-cover border-4 border-gray-50 shadow-md"
                                 />
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-center gap-2 mb-1">
@@ -161,9 +161,9 @@ const siteName = "gruposwhatsapp.online";
                                                  : "bg-red-100 text-red-700"
                                          }">${grupo.status.toUpperCase()}</span>
                                     </div>
-                                    <h4 class="font-black text-gray-950 text-lg truncate leading-tight">${
+                                    <h3 class="font-black text-gray-950 text-lg truncate leading-tight">${
                                         grupo.nome
-                                    }</h4>
+                                    }</h3>
                                 </div>
                                 <a href="/enviar-grupo?edit=${
                                     grupo.id
