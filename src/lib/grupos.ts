@@ -21,6 +21,9 @@ export interface Grupo {
   status: 'pendente' | 'aprovado' | 'rejeitado';
   email?: string;
   regras?: string[];
+  cidade?: string;
+  uf?: string;
+  revisadoEm?: any;
   criadoEm?: any;
 }
 

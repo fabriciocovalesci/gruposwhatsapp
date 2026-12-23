@@ -26,6 +26,8 @@ const label = getLabelCategoria(categoria) || categoria;
 // Obter grupos
 const todosGrupos = await getGruposAprovados();
 const gruposDaCategoria = todosGrupos.filter((g) => g.categoria === categoria);
+const contagem = new Map<string, number>();
+for (const g of todosGrupos) contagem.set(g.categoria, (contagem.get(g.categoria) ?? 0) + 1);
 const temMembros = gruposDaCategoria.some((g) => typeof g.membros === "number" && g.membros > 0);
 
 const origin = Astro.site?.origin ?? `https://${siteDomain}`;
@@ -104,8 +106,8 @@ const breadcrumbSchema = {
                     <a href="/categorias">Ver todas</a>
                 </div>
                 <ul class="p-cat-grid">
-                    {todasCategorias.filter((c) => c.slug !== categoria).slice(0, 8).map((cat, i) => (
-                        <CategoryTile slug={cat.slug} label={cat.label} extra={i >= 4} />
+                    {todasCategorias.filter((c) => c.slug !== categoria).sort((a,b)=>(contagem.get(b.slug)??0)-(contagem.get(a.slug)??0)).slice(0, 8).map((cat, i) => (
+                        <CategoryTile slug={cat.slug} label={cat.label} count={contagem.get(cat.slug) ?? 0} extra={i >= 4} />
                     ))}
                 </ul>
             </section>

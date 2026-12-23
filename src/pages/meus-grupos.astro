@@ -53,6 +53,7 @@ const siteName = "gruposwhatsapp.online";
 
 <script>
     import { getGruposByIds, getLabelCategoria } from "~/lib/grupos";
+    import { grupoPath } from "~/lib/grupo-url";
 
     function escapeHtml(value: unknown): string {
         return String(value ?? "").replace(/[&<>"']/g, (c) => ({
@@ -96,7 +97,7 @@ const siteName = "gruposwhatsapp.online";
             <div class="p-card-top">
                 <span class="p-avatar" aria-hidden="true">${escapeHtml(iniciais)}${grupo.foto ? `<img src="${escapeHtml(grupo.foto)}" alt="" loading="lazy" width="48" height="48" onerror="this.remove()" />` : ""}</span>
                 <div style="min-width:0;flex:1">
-                    <h3 class="p-card-title"><a href="/grupo/${escapeHtml(grupo.id)}">${escapeHtml(grupo.nome)}</a></h3>
+                    <h3 class="p-card-title"><a href="${escapeHtml(grupoPath(grupo))}">${escapeHtml(grupo.nome)}</a></h3>
                     <p class="p-card-meta">${meta}</p>
                 </div>
             </div>

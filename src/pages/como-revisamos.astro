@@ -1,0 +1,35 @@
+---
+import Layout from "~/layouts/Layout.astro";
+import Container from "~/components/Container.astro";
+import { getGruposAprovados } from "~/lib/grupos";
+const grupos = await getGruposAprovados();
+const categorias = new Set(grupos.map((g) => g.categoria)).size;
+---
+<Layout pageTitle="Como revisamos os grupos | gruposwhatsapp.online" description="Critérios de revisão, moderação e denúncia dos grupos publicados.">
+  <Container>
+    <div class="p-page">
+      <p class="p-breadcrumb"><a href="/">Início</a> · Como revisamos</p>
+      <h1 class="page-title" style="margin-top:14px">Como revisamos</h1>
+      <p class="p-lead-sm">Hoje são {grupos.length} grupos aprovados em {categorias} categorias. Todo envio passa por revisão antes de aparecer no site.</p>
+      <div class="p-prose">
+        <h2>O que conferimos</h2>
+        <ul>
+          <li>Se o link é um convite válido de grupo ou canal do WhatsApp.</li>
+          <li>Se nome, descrição e categoria combinam com o grupo enviado.</li>
+          <li>Se não é duplicado de um grupo já publicado.</li>
+          <li>Se respeita as regras abaixo.</li>
+        </ul>
+        <h2>O que recusamos</h2>
+        <ul>
+          <li>Golpe, spam, venda de dados pessoais e promessa enganosa.</li>
+          <li>Conteúdo adulto ou voltado a menores.</li>
+          <li>Grupo com nome ou descrição que não permite entender o tema.</li>
+        </ul>
+        <h2>Link quebrado ou denúncia</h2>
+        <p>Use o botão de reportar no card ou escreva para <a href="mailto:contato@gruposwhatsapp.online">contato@gruposwhatsapp.online</a> com o nome e a página do grupo. Denúncias de golpe e conteúdo indevido têm prioridade na fila.</p>
+        <h2>O que ainda estamos construindo</h2>
+        <p>Data de revisão por grupo, cidade/UF dos grupos antigos e rechecagem periódica automática entram aos poucos, sem inventar dado para grupo já cadastrado. Quando a data de revisão existir no cadastro, ela aparece no card.</p>
+      </div>
+    </div>
+  </Container>
+</Layout>

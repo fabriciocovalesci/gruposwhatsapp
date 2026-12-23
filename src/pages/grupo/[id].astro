@@ -1,10 +1,13 @@
 ---
 import Layout from "~/layouts/Layout.astro";
 import Container from "~/components/Container.astro";
-import { getGrupoById, getLabelCategoria } from "~/lib/grupos";
+import { getGrupoById, getGruposAprovados, getLabelCategoria } from "~/lib/grupos";
+import { extrairIdGrupo, grupoPath } from "~/lib/grupo-url";
+import GroupCard from "~/components/GroupCard.astro";
 import { isGrupoExcluidoDaBusca, siteDomain } from "~/data/config";
 
-const { id } = Astro.params;
+const { id: param } = Astro.params;
+const id = param ? extrairIdGrupo(param) : param;
 
 if (!id) return Astro.redirect("/404");
 
@@ -20,7 +23,13 @@ const iniciais = grupo.nome.trim().split(/\s+/).slice(0, 2).map((parte) => parte
 const membros = typeof grupo.membros === "number" && grupo.membros > 0 ? grupo.membros : null;
 
 const origin = Astro.site?.origin ?? `https://${siteDomain}`;
-const grupoPageUrl = `${origin}/grupo/${id}`;
+const canonicalPath = grupoPath(grupo);
+const grupoPageUrl = `${origin}${canonicalPath}`;
+const relacionados = (await getGruposAprovados()).filter((g) => g.categoria === grupo.categoria && g.id !== grupo.id).slice(0, 3);
+const cidadeUf = [grupo.cidade, grupo.uf].filter(Boolean).join("/");
+const revisadoSegundos = (grupo.revisadoEm as { seconds?: number } | undefined)?.seconds;
+const revisadoEm = revisadoSegundos ? new Date(revisadoSegundos * 1000).toLocaleDateString("pt-BR") : null;
+const reportHref = `mailto:contato@gruposwhatsapp.online?subject=${encodeURIComponent(`Reportar link: ${grupo.nome}`)}&body=${encodeURIComponent(`Olá, quero reportar o grupo "${grupo.nome}".\nPágina: ${grupoPageUrl}\nMotivo: `)}`;
 const excluirDaBusca = isGrupoExcluidoDaBusca(id);
 const schemaGraph = {
     "@context": "https://schema.org",
@@ -63,6 +72,7 @@ const schemaGraph = {
     pageTitle={`${grupo.nome} - Entrar no Grupo de WhatsApp`}
     description={`Entre agora no grupo ${grupo.nome}. Categoria: ${categoriaLabel}. Veja as regras e participe da comunidade.`}
     noindex={excluirDaBusca}
+    canonicalPath={canonicalPath}
 >
     {!excluirDaBusca && (
         <script type="application/ld+json" set:html={JSON.stringify(schemaGraph)} />
@@ -83,7 +93,7 @@ const schemaGraph = {
                     <div style="min-width:0;flex:1">
                         <h1 class="p-detail-title">{grupo.nome}</h1>
                         <p class="p-card-meta">
-                            {grupo.tipo === "canal" ? "Canal" : "Grupo"} · <a href={`/categorias/${grupo.categoria}`}>{categoriaLabel}</a>{grupo.destaque && <> · <span class="p-destaque">Destaque</span></>}
+                            {grupo.tipo === "canal" ? "Canal" : "Grupo"} · <a href={`/categorias/${grupo.categoria}`}>{categoriaLabel}</a>{cidadeUf && <> · {cidadeUf}</>}{grupo.destaque && <> · <span class="p-destaque">Destaque</span></>}
                         </p>
                     </div>
                 </div>
@@ -94,6 +104,8 @@ const schemaGraph = {
                         <tr><th scope="row">Tipo</th><td>{grupo.tipo === "canal" ? "Canal" : "Grupo"}</td></tr>
                         <tr><th scope="row">Categoria</th><td><a href={`/categorias/${grupo.categoria}`} style="color:var(--accent-ink);font-weight:600">{categoriaLabel}</a></td></tr>
                         {membros && <tr><th scope="row">Membros</th><td>{membros.toLocaleString("pt-BR")}</td></tr>}
+                        {cidadeUf && <tr><th scope="row">Cidade</th><td>{cidadeUf}</td></tr>}
+                        {revisadoEm && <tr><th scope="row">Link revisado em</th><td>{revisadoEm}</td></tr>}
                         <tr><th scope="row">Link</th><td>Convite oficial do WhatsApp</td></tr>
                     </tbody>
                 </table>
@@ -105,6 +117,10 @@ const schemaGraph = {
                     <a href={grupo.link} target="_blank" rel="nofollow noopener noreferrer" class="p-btn">
                         Participar no WhatsApp
                     </a>
+                </div>
+                <div class="p-share-row">
+                    <button type="button" class="p-btn-ghost" id="compartilhar-grupo">Compartilhar</button>
+                    <a href={reportHref} class="p-btn-ghost">Reportar link</a>
                 </div>
                 <p class="p-count" style="margin-top:12px">Você sai deste site e entra no convite oficial do WhatsApp. Se o link tiver expirado, volte e procure outro grupo na categoria {categoriaLabel}.</p>
 
@@ -131,6 +147,36 @@ const schemaGraph = {
                 )}
             </article>
 
+            {(!grupo.regras || grupo.regras.length === 0) && (
+                <section style="margin-top:24px" aria-labelledby="orientacoes">
+                    <h2 id="orientacoes" class="section-title">Orientações do site</h2>
+                    <ul class="p-rules-list">
+                        <li>Respeite os membros e o tema do grupo.</li>
+                        <li>Não compartilhe senha, código de confirmação nem dados bancários.</li>
+                        <li>Desconfie de promessa de dinheiro fácil e de link fora do WhatsApp.</li>
+                    </ul>
+                </section>
+            )}
+
+            <section class="p-section" aria-labelledby="faq-grupo">
+                <h2 id="faq-grupo" class="section-title">Perguntas frequentes</h2>
+                <div class="p-faq">
+                    <details><summary>Preciso de conta para entrar?</summary><p>Não. Toque em Participar no WhatsApp e confirme a entrada no aplicativo.</p></details>
+                    <details><summary>E se o link tiver expirado?</summary><p>Use Reportar link nesta página e procure outro grupo na categoria {categoriaLabel}.</p></details>
+                    <details><summary>Como divulgo meu grupo?</summary><p>Envie grátis em <a href="/enviar-grupo">Enviar grupo</a>. Depois da aprovação, veja os <a href="/planos">planos de destaque</a>.</p></details>
+                </div>
+            </section>
+
+            {relacionados.length > 0 && (
+                <section class="p-section" aria-labelledby="relacionados">
+                    <div class="p-section-head">
+                        <h2 id="relacionados" class="section-title">Grupos relacionados</h2>
+                        <a href={`/categorias/${grupo.categoria}`}>Ver categoria</a>
+                    </div>
+                    <div class="p-cards">{relacionados.map((g) => <GroupCard grupo={g} />)}</div>
+                </section>
+            )}
+
             <section class="p-notice" aria-labelledby="seguranca">
                 <h2 id="seguranca">Dica de segurança</h2>
                 <p>Nunca compartilhe dados pessoais nem faça transferências dentro de grupos desconhecidos. O administrador nunca pedirá sua senha ou código de confirmação.</p>
@@ -138,3 +184,20 @@ const schemaGraph = {
         </div>
     </Container>
 </Layout>
+
+<script>
+    function initCompartilhar() {
+        const btn = document.getElementById("compartilhar-grupo");
+        if (!btn || btn.dataset.init === "true") return;
+        btn.dataset.init = "true";
+        btn.addEventListener("click", async () => {
+            const dados = { title: document.title, url: location.href };
+            try {
+                if (navigator.share) await navigator.share(dados);
+                else { await navigator.clipboard.writeText(location.href); btn.textContent = "Link copiado"; }
+            } catch {}
+        });
+    }
+    initCompartilhar();
+    document.addEventListener("astro:page-load", initCompartilhar);
+</script>

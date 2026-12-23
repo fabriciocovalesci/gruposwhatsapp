@@ -1,0 +1,81 @@
+---
+import Layout from "~/layouts/Layout.astro";
+import Container from "~/components/Container.astro";
+import { getGruposAprovados } from "~/lib/grupos";
+import ShowGroups from "~/components/ShowGroups.astro";
+
+const url = new URL(Astro.request.url);
+const cidadeParam = url.searchParams.get("cidade")?.trim() ?? "";
+const ufParam = url.searchParams.get("uf")?.trim().toUpperCase() ?? "";
+const grupos = await getGruposAprovados();
+const normalizar = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const cidadesMap = new Map<string, { cidade: string; uf: string; total: number }>();
+for (const g of grupos) {
+  if (!g.cidade) continue;
+  const chave = `${normalizar(g.cidade)}/${(g.uf ?? "").toUpperCase()}`;
+  const atual = cidadesMap.get(chave) ?? { cidade: g.cidade, uf: (g.uf ?? "").toUpperCase(), total: 0 };
+  atual.total += 1;
+  cidadesMap.set(chave, atual);
+}
+const cidades = [...cidadesMap.values()].sort((a, b) => b.total - a.total || a.cidade.localeCompare(b.cidade, "pt-BR"));
+const resultados = cidadeParam
+  ? grupos.filter((g) => {
+      const termo = normalizar(cidadeParam);
+      const cidadeReal = g.cidade && normalizar(g.cidade) === termo && (!ufParam || (g.uf ?? "").toUpperCase() === ufParam);
+      const citado = normalizar([g.nome, g.descricao].join(" ")).includes(termo);
+      return cidadeReal || citado;
+    })
+  : [];
+const populares = ["São Paulo","Rio de Janeiro","Belo Horizonte","Salvador","Fortaleza","Natal","Recife","Curitiba","Brasília","Goiânia"];
+---
+
+<Layout pageTitle={cidadeParam ? `Grupos de WhatsApp em ${cidadeParam} | gruposwhatsapp.online` : "Grupos de WhatsApp por cidade | gruposwhatsapp.online"} description="Encontre grupos e canais de WhatsApp por cidade e UF.">
+  <Container>
+    <div class="p-page">
+      <p class="p-breadcrumb"><a href="/">Início</a> · Cidades</p>
+      <h1 class="page-title" style="margin-top:14px">{cidadeParam ? `Grupos em ${cidadeParam}${ufParam ? `/${ufParam}` : ""}` : "Grupos por cidade"}</h1>
+      <p class="p-lead-sm">Grupos novos podem informar cidade e UF no envio. Enquanto o cadastro antigo não tem esse campo, a busca também encontra grupos que citam a cidade no nome ou na descrição.</p>
+      <form action="/cidades" method="get" role="search" class="p-search">
+        <label class="sr-only" for="busca-cidade">Buscar cidade</label>
+        <span class="p-search-field">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="busca-cidade" type="search" name="cidade" value={cidadeParam} placeholder="Buscar cidade, por exemplo: Natal" />
+        </span>
+        <button type="submit">Buscar</button>
+      </form>
+
+      {cidadeParam ? (
+        <section class="p-section" aria-labelledby="resultados-cidade">
+          <div class="p-section-head">
+            <h2 id="resultados-cidade" class="section-title">{resultados.length} {resultados.length === 1 ? "grupo encontrado" : "grupos encontrados"}</h2>
+            <a href="/cidades">Ver todas as cidades</a>
+          </div>
+          {resultados.length === 0 ? (
+            <div class="p-empty">
+              <h3>Nenhum grupo nesta cidade ainda</h3>
+              <p>Envie o primeiro grupo de {cidadeParam} informando cidade e UF no cadastro.</p>
+              <a href="/enviar-grupo" class="p-btn">Enviar grupo</a>
+            </div>
+          ) : <ShowGroups grupos={resultados} />}
+        </section>
+      ) : (
+        <>
+          {cidades.length > 0 && (
+            <section class="p-section" aria-labelledby="cidades-com-grupos">
+              <h2 id="cidades-com-grupos" class="section-title">Cidades com grupos cadastrados</h2>
+              <ul class="p-city-grid">
+                {cidades.map((c) => <li><a class="p-city-link" href={`/cidades?cidade=${encodeURIComponent(c.cidade)}${c.uf ? `&uf=${c.uf}` : ""}`}>{c.cidade}{c.uf && `/${c.uf}`}<span>{c.total}</span></a></li>)}
+              </ul>
+            </section>
+          )}
+          <section class="p-section" aria-labelledby="cidades-populares">
+            <h2 id="cidades-populares" class="section-title">Buscar em cidades populares</h2>
+            <ul class="p-city-grid">
+              {populares.map((cidade) => <li><a class="p-city-link" href={`/cidades?cidade=${encodeURIComponent(cidade)}`}>{cidade}</a></li>)}
+            </ul>
+          </section>
+        </>
+      )}
+    </div>
+  </Container>
+</Layout>

@@ -747,3 +747,37 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-
 .p-type-btn[aria-pressed="true"] small{color:var(--accent-ink)}
 .p-success-icon{width:56px;height:56px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
 @media(max-width:879px){.p-sticky{position:static}}
+
+/* Protótipo v2: banner contido, cidades, filtros, planos */
+.p-banner{margin-top:18px;border:1px solid var(--line);border-radius:16px;background:var(--accent-soft);padding:22px 18px}
+@media(min-width:880px){.p-banner{margin-top:28px;padding:30px 32px}}
+.p-banner .p-h1-home{font-size:25px;max-width:22em}
+@media(min-width:880px){.p-banner .p-h1-home{font-size:32px}}
+.p-banner .p-lead{margin-top:8px}
+.p-banner .p-search{margin-top:16px}
+.p-trust-line{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:13px;color:var(--muted)}
+.p-trust-line strong{color:var(--accent-ink)}
+.p-trust-line a{color:var(--accent-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.p-city-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;list-style:none;padding:0}
+.p-city-link{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}
+.p-city-link:hover{border-color:var(--accent);color:var(--accent-ink)}
+.p-city-link span{color:var(--muted);margin-left:6px;font-size:13px}
+.p-filter-panel{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px;margin-top:14px;display:grid;gap:12px}
+.p-filter-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.p-filter-field{display:grid;gap:6px;flex:1;min-width:min(100%,180px)}
+.p-filter-field label{font-size:13px;font-weight:600;color:var(--muted)}
+.p-filter-field input,.p-filter-field select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;padding:9px 12px;margin:0}
+.p-load-more{display:flex;justify-content:center;margin-top:18px}
+.p-plans{display:grid;gap:12px;margin-top:16px}
+@media(min-width:880px){.p-plans{grid-template-columns:repeat(3,1fr)}}
+.p-plan{border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;gap:10px}
+.p-plan.featured{border-color:var(--accent)}
+.p-plan h3{font-size:16px;font-weight:700}
+.p-price{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.p-price span{font-size:14px;font-weight:500;color:var(--muted)}
+.p-plan ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:14px;color:var(--muted)}
+.p-plan .p-btn{margin-top:auto}
+.p-prose{max-width:46em;font-size:16px;color:var(--muted);display:grid;gap:14px;margin-top:16px}
+.p-prose h2{font-size:20px;font-weight:700;color:var(--ink);margin-top:12px}
+.p-prose ul{padding-left:20px;display:grid;gap:6px}
+.p-share-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}

@@ -11,13 +11,17 @@ const url = new URL(Astro.request.url);
 const rawSearch = url.searchParams.get("search")?.trim() ?? "";
 const searchQuery = rawSearch.toLowerCase();
 
+const todosGrupos = await getGruposAprovados();
+const contagem = new Map<string, number>();
+for (const g of todosGrupos) contagem.set(g.categoria, (contagem.get(g.categoria) ?? 0) + 1);
 let searchResults: Grupo[] = [];
 if (searchQuery) {
-    const todosGrupos = await getGruposAprovados();
     searchResults = todosGrupos.filter((g) =>
         g.nome.toLowerCase().includes(searchQuery) ||
         g.descricao.toLowerCase().includes(searchQuery) ||
-        g.categoria.toLowerCase().includes(searchQuery)
+        g.categoria.toLowerCase().includes(searchQuery) ||
+        (g.cidade ?? "").toLowerCase().includes(searchQuery) ||
+        (g.uf ?? "").toLowerCase().includes(searchQuery)
     );
     try {
         await registrarPesquisaGrupo({
@@ -67,7 +71,7 @@ const pageTitle = searchQuery
             ) : (
                 <>
                     <h1 class="page-title">Categorias</h1>
-                    <p class="p-lead-sm">Abra uma categoria para ver os grupos e canais disponíveis.</p>
+                    <p class="p-lead-sm">{todosGrupos.length} grupos aprovados. Abra uma categoria ou <a href="/cidades" style="color:var(--accent-ink);font-weight:600">procure por cidade</a>.</p>
                     <div class="p-search" role="search">
                         <label class="sr-only" for="busca-categoria">Buscar categoria</label>
                         <span class="p-search-field">
@@ -77,7 +81,7 @@ const pageTitle = searchQuery
                     </div>
                     <ul class="p-cat-list" id="lista-categorias">
                         {todasCategorias.map((cat) => (
-                            <CategoryTile slug={cat.slug} label={cat.label} chevron />
+                            <CategoryTile slug={cat.slug} label={cat.label} count={contagem.get(cat.slug) ?? 0} chevron />
                         ))}
                     </ul>
                     <div class="p-empty hidden" id="categorias-vazio">
