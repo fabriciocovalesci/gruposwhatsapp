@@ -16,114 +16,76 @@ if (editId) {
         : "Enviar Grupo ou Canal - gruposwhatsapp.online"}
     description="Divulgue seu grupo ou canal de WhatsApp gratuitamente e comece a receber novos membros agora mesmo."
 >
-    <div class="py-6 lg:py-12">
+    <div class="p-page">
         <Container>
             {/* Header */}
-            <div class="mx-auto mb-6 max-w-3xl text-center">
+            <div>
                 <h1
                     class="page-title"
                 >
-                    {editGrupo ? "Editar" : "Enviar"} Grupo ou <span
-                        class="text-[#0b6b3a]">Canal</span
-                    >
+{editGrupo ? "Editar grupo ou canal" : "Enviar grupo ou canal"}
                 </h1>
-                <p class="mt-2 text-[0.9375rem] text-[#5b6660]">Divulgue seu link gratuitamente. O cadastro passa por moderação antes de aparecer no diretório.</p>
+                <p class="p-lead-sm">Divulgue grátis para quem está procurando. Cole o link de convite, confira a prévia e envie: o cadastro passa por revisão antes de aparecer no site.</p>
             </div>
 
             <div
-                class="grid grid-cols-1 items-start justify-center gap-6 lg:grid-cols-12"
+                class="p-form-grid"
             >
                 {/* Lateral: Preview Card */}
                 <div
                     id="preview-container"
-                    class:list={[
-                        "lg:col-span-4 lg:sticky lg:top-24 order-1 z-0",
-                        !editId && "hidden",
-                    ]}
+class="p-sticky" style="order:2"
                 >
-                    <div
-                        class="overflow-hidden rounded-xl border border-[#e3e6e2] bg-white"
-                    >
-                        <div class="p-4">
-                            <div class="flex items-start gap-3">
-                                <div class="relative">
-                                    <img
-                                        id="preview-img"
-                                        onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=G&background=0b6b3a&color=fff&size=128&bold=true&rounded=true'"
-                                        src={editGrupo?.foto ||
-                                            "https://ui-avatars.com/api/?name=G&background=0b6b3a&color=fff&size=128&bold=true&rounded=true"}
-                                        alt="Preview Avatar"
-                                        class="size-12 rounded-lg object-cover"
-                                    />
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <h3
-                                        class="line-clamp-2 text-[0.9375rem] font-semibold leading-snug"
-                                        id="preview-nome"
-                                    >
-                                        {editGrupo?.nome || "Nome do Grupo"}
-                                    </h3>
-                                    <p class="mt-0.5 text-[0.8125rem] leading-snug text-[#5b6660]"><span id="preview-tipo">Grupo</span> · <span id="preview-cat">Categoria</span></p>
-                                </div>
-                            </div>
-                            <p
-                                class="mt-2 line-clamp-2 text-sm leading-normal text-[#5b6660]"
-                                id="preview-desc"
-                            >
-                                {
-                                    editGrupo?.descricao ||
-                                        "A descrição do seu grupo aparecerá aqui..."
-                                }
-                            </p>
-                            <div class="flex justify-end pt-3">
-                                <span class="btn-primary !min-h-10 px-5 text-sm">Participar</span>
+                    <p class="p-count" style="margin-bottom:10px">Prévia de como o grupo aparece</p>
+                    <article class="p-card">
+                        <div class="p-card-top">
+                            <span class="p-avatar" aria-hidden="true">
+                                G
+                                <img id="preview-img" onerror="this.remove()" src={editGrupo?.foto || undefined} alt="" width="48" height="48" style={editGrupo?.foto ? undefined : "display:none"} />
+                            </span>
+                            <div style="min-width:0;flex:1">
+                                <h3 class="p-card-title" id="preview-nome">{editGrupo?.nome || "Nome do grupo"}</h3>
+                                <p class="p-card-meta"><span id="preview-tipo">Grupo</span> · <span id="preview-cat">Categoria</span></p>
                             </div>
                         </div>
-                        <div
-                            class="border-t border-[#e3e6e2] py-2 text-center text-sm text-[#5b6660]"
-                        >
-                            Prévia de como o grupo aparece
+                        <p class="p-card-desc" id="preview-desc">{editGrupo?.descricao || "A descrição do seu grupo aparecerá aqui..."}</p>
+                        <div class="p-card-foot">
+                            <span class="p-save" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>
+                            <span class="p-btn p-participar">Participar</span>
                         </div>
-                    </div>
+                    </article>
 
-                    <div
-                        class="mt-4 rounded-xl border border-[#e3e6e2] bg-white p-4"
-                    >
-                        <div class="flex gap-3">
-
-                            <div
-                                class="text-sm leading-relaxed text-[#5b6660]"
-                            >
-                                Dica: nomes claros e descrições detalhadas atraem mais membros.
-                            </div>
-                        </div>
+                    <div class="p-panel" style="margin-top:16px">
+                        <h2>Regras rápidas</h2>
+                        <ul class="p-rules-list">
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Use um nome claro e uma descrição verdadeira do tema.</li>
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>O link de convite precisa estar ativo e público.</li>
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Sem spam, golpes ou conteúdo ilegal: o envio passa por revisão.</li>
+                        </ul>
                     </div>
                 </div>
 
                 {/* Direita: Formulário Workflow */}
                 <div
                     id="main-form-col"
-                    class:list={[
-                        "lg:col-span-8 order-2",
-                        !editId && "lg:col-start-3",
-                    ]}
+style="order:1;min-width:0"
                     data-edit-id={editId}
                     data-status={editGrupo?.status}
                 >
                     {/* FEEDBACKS */}
                     <div
                         id="msg-erro"
-                        class="mb-4 hidden rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800"
+                        class="p-error hidden"
                     >
                     </div>
 
                     <div
                         id="msg-sucesso"
-                        class="hidden rounded-xl border border-[#e3e6e2] bg-white px-6 py-12 text-center"
+                        class="p-panel hidden" style="text-align:center;padding-block:40px"
                     >
                         <p
                             id="success-text"
-                            class="mb-6 text-base font-semibold"
+                            style="font-size:20px;font-weight:700;margin-bottom:18px"
                         >
                             ✅ Recebido! Em breve estará no ar.
                         </p>
@@ -136,7 +98,7 @@ if (editId) {
 
                     <div
                         id="form-container"
-                        class="rounded-xl border border-[#e3e6e2] bg-white p-5 lg:p-8"
+                        class="p-panel"
                     >
                         {/* STEP 1: VALIDAR LINK */}
                         <div
@@ -149,7 +111,7 @@ if (editId) {
                                 Primeiro Passo
                             </h2>
                             <p
-                                class="meta-text mb-6 mt-2"
+                                class="p-count" style="margin:8px 0 20px"
                             >
                                 Insira o link para preenchermos os dados
                                 automaticamente.
@@ -166,7 +128,7 @@ if (editId) {
                                         type="url"
                                         id="link-verify"
                                         placeholder="https://chat.whatsapp.com/..."
-                                        class="!mt-0 min-h-12 w-full !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]"
+
                                         value={editGrupo?.link || ""}
                                     />
                                 </div>
@@ -174,7 +136,7 @@ if (editId) {
                                 <button
                                     type="button"
                                     id="btn-verify"
-                                    class="btn-primary min-h-12 w-full text-base"
+                                    class="p-btn" style="width:100%;min-height:50px"
                                 >
                                     <span id="txt-verify">Validar Link</span>
                                     <svg
@@ -192,7 +154,7 @@ if (editId) {
                                 </button>
 
                                 <p
-                                    class="text-center text-sm text-[#5b6660]"
+                                    class="p-count" style="text-align:center;margin-top:14px"
                                 >
                                     Segurança: Verificamos se o convite está
                                     ativo antes de continuar.
@@ -206,7 +168,7 @@ if (editId) {
                             class:list={[!editId && "hidden"]}
                         >
                             <h2
-                                class="section-title mb-6"
+                                class="section-title" style="margin-bottom:20px"
                             >
                                 {
                                     editId
@@ -220,14 +182,14 @@ if (editId) {
                                     <button
                                         type="button"
                                         id="btn-back-step1"
-                                        class="mb-5 inline-flex min-h-11 items-center text-sm font-semibold text-[#0b6b3a] hover:underline"
+                                        class="p-count" style="display:inline-flex;min-height:44px;align-items:center;font-weight:600;color:var(--accent-ink);margin-bottom:14px"
                                     >
                                         ← Voltar e trocar link
                                     </button>
                                 )
                             }
 
-                            <form id="form-final" class="space-y-8">
+                            <form id="form-final" style="display:grid;gap:20px">
                                 <input
                                     type="hidden"
                                     id="final-foto"
@@ -246,7 +208,7 @@ if (editId) {
                                                 name="link"
                                                 id="final-link"
                                                 required
-                                                class="!mt-0 min-h-12 w-full !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]"
+
                                                 value={editGrupo?.link || ""}
                                             />
                                         </div>
@@ -265,7 +227,7 @@ if (editId) {
                                 }
 
                                 <div
-                                    class="grid grid-cols-1 md:grid-cols-2 gap-8"
+                                    style="display:grid;gap:20px"
                                 >
                                     <div>
                                         <label
@@ -275,7 +237,7 @@ if (editId) {
                                         <select
                                             name="tipo"
                                             id="final-tipo"
-                                            class="!mt-0 min-h-12 w-full !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]"
+
                                         >
                                             <option
                                                 value="grupo"
@@ -298,7 +260,7 @@ if (editId) {
                                             name="categoria"
                                             required
                                             id="final-cat"
-                                            class="!mt-0 min-h-12 w-full !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]"
+
                                         >
                                             <option
                                                 value=""
@@ -333,7 +295,7 @@ if (editId) {
                                         name="nome"
                                         id="final-nome"
                                         required
-                                        class="!mt-0 min-h-12 w-full !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]"
+
                                         value={editGrupo?.nome || ""}
                                     />
                                 </div>
@@ -349,20 +311,20 @@ if (editId) {
                                         rows="3"
                                         required
                                         placeholder="Ex: O melhor grupo para colecionadores de moedas!"
-                                        class="!mt-0 w-full !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]"
+
                                         >{editGrupo?.descricao || ""}
                                     </textarea>
                                 </div>
 
                                 <div
-                                    class="rounded-xl border border-[#e3e6e2] p-4"
+                                    style="border:1px solid var(--line);border-radius:12px;padding:16px"
                                 >
                                     <label
                                         class="mb-2 block text-sm font-semibold"
                                         >Quais são as regras? (Toque para
                                         ativar)</label
                                     >
-                                    <div class="flex flex-wrap gap-1.5 mb-5">
+                                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
                                         {
                                             [
                                                 "Proibido Adulto",
@@ -394,7 +356,7 @@ if (editId) {
                                                                   ].includes(r)
                                                         }
                                                     />
-                                                    <span class="inline-flex min-h-11 items-center rounded-lg border border-[#c9d4cc] bg-white px-3.5 py-2 text-sm font-medium text-[#5b6660] transition-colors duration-200 peer-checked:border-[#0b6b3a] peer-checked:bg-[#eef5f0] peer-checked:text-[#0b6b3a] group-hover:border-[#0b6b3a]">
+                                                    <span class="p-rule-chip">
                                                         {r}
                                                     </span>
                                                 </label>
@@ -405,7 +367,7 @@ if (editId) {
                                         name="regras_extras"
                                         rows="2"
                                         placeholder="Outras regras (uma por linha)..."
-                                        class="!mt-0 w-full !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]"
+
                                     ></textarea>
                                 </div>
 
@@ -418,7 +380,7 @@ if (editId) {
                                         type="email"
                                         name="email"
                                         placeholder="seu@email.com"
-                                        class="!mt-0 min-h-12 w-full !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]"
+
                                         value={editGrupo?.email || ""}
                                     />
                                 </div>
@@ -426,7 +388,7 @@ if (editId) {
                                 <button
                                     type="submit"
                                     id="btn-enviar"
-                                    class="btn-primary min-h-12 w-full text-base"
+                                    class="p-btn" style="width:100%;min-height:50px"
                                 >
                                     {
                                         editId
@@ -436,12 +398,12 @@ if (editId) {
                                 </button>
 
                                 <p
-                                    class="text-center text-sm text-[#5b6660]"
+                                    class="p-count" style="text-align:center;margin-top:14px"
                                 >
                                     Ao publicar, você concorda com nossos
-                                    <a href="/termos-de-uso" class="font-medium text-[#0b6b3a] hover:underline">termos de uso</a>
+                                    <a href="/termos-de-uso" style="font-weight:600;color:var(--accent-ink)">termos de uso</a>
                                     e
-                                    <a href="/politica-de-privacidade" class="font-medium text-[#0b6b3a] hover:underline">política de privacidade</a>.
+                                    <a href="/politica-de-privacidade" style="font-weight:600;color:var(--accent-ink)">política de privacidade</a>.
                                 </p>
                             </form>
                         </div>
@@ -547,14 +509,11 @@ if (editId) {
                         const img = document.getElementById(
                             "preview-img"
                         ) as HTMLImageElement;
-                        if (img && data.thumb) img.src = data.thumb;
+                        if (img && data.thumb) { img.src = data.thumb; img.style.display = ""; }
 
                         step1.classList.add("hidden");
                         step2.classList.remove("hidden");
-                        document
-                            .getElementById("preview-container")
-                            ?.classList.remove("hidden");
-                        mainFormCol.classList.remove("lg:col-start-3");
+
                     } else {
                         msgErro.textContent =
                             data.error ||
@@ -576,12 +535,20 @@ if (editId) {
             btnBack1.onclick = () => {
                 step2.classList.add("hidden");
                 step1.classList.remove("hidden");
-                document
-                    .getElementById("preview-container")
-                    ?.classList.add("hidden");
-                mainFormCol.classList.add("lg:col-start-3");
             };
         }
+
+        document.querySelectorAll<HTMLButtonElement>("[data-tipo-btn]").forEach((btn) => {
+            btn.onclick = () => {
+                if (finalTipo) {
+                    finalTipo.value = btn.dataset.tipoBtn ?? "grupo";
+                    finalTipo.dispatchEvent(new Event("input", { bubbles: true }));
+                }
+                document.querySelectorAll("[data-tipo-btn]").forEach((b) =>
+                    b.setAttribute("aria-pressed", String(b === btn))
+                );
+            };
+        });
 
         // Real-time Preview logic
         [finalNome, finalDesc, finalTipo, finalCat].forEach((el) => {
@@ -694,11 +661,7 @@ if (editId) {
                         }
                     }
 
-                    const previewCont =
-                        document.getElementById("preview-container");
-                    const fCol = document.getElementById("main-form-col")!;
-                    previewCont?.classList.add("hidden");
-                    fCol.classList.add("lg:col-start-3");
+                    document.getElementById("preview-container")?.classList.add("hidden");
 
                     document
                         .getElementById("form-container")!
@@ -709,8 +672,8 @@ if (editId) {
                     if (editId) {
                         successText.textContent =
                             currentStatus === "aprovado"
-                                ? "✅ Suas alterações foram atualizadas."
-                                : "✅ Recebido! Em breve será revisado.";
+                                ? "Suas alterações foram atualizadas."
+                                : "Recebido! Em breve será revisado.";
                     }
                     msgSucesso.classList.remove("hidden");
                     window.scrollTo({ top: 0, behavior: "smooth" });

@@ -15,11 +15,9 @@ if (!grupo) {
 }
 
 const categoriaLabel = getLabelCategoria(grupo.categoria) || grupo.categoria;
-const avatarUrl =
-    grupo.foto ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(
-        grupo.nome.slice(0, 2)
-    )}&background=0b6b3a&color=fff&size=256&bold=true&rounded=true`;
+const avatarUrl = grupo.foto || "";
+const iniciais = grupo.nome.trim().split(/\s+/).slice(0, 2).map((parte) => parte[0]?.toUpperCase()).join("") || "G";
+const membros = typeof grupo.membros === "number" && grupo.membros > 0 ? grupo.membros : null;
 
 const origin = Astro.site?.origin ?? `https://${siteDomain}`;
 const grupoPageUrl = `${origin}/grupo/${id}`;
@@ -71,69 +69,72 @@ const schemaGraph = {
     )}
 
     <Container>
-        <div class="mx-auto max-w-3xl py-6 lg:py-12">
-            <nav aria-label="Trilha de navegação" class="text-sm text-[#5b6660]">
-                <a href="/" class="hover:text-[#0b6b3a] hover:underline">Início</a>
-                <span aria-hidden="true"> · </span>
-                <a href={`/categorias/${grupo.categoria}`} class="hover:text-[#0b6b3a] hover:underline">{categoriaLabel}</a>
-                <span aria-hidden="true"> · </span>
-                <span aria-current="page" class="font-medium text-[#1c2420]">{grupo.nome}</span>
+        <div class="p-page" style="max-width:760px">
+            <nav aria-label="Trilha de navegação" class="p-breadcrumb">
+                <a href={`/categorias/${grupo.categoria}`}>{categoriaLabel}</a>
             </nav>
 
-            <article class="mt-4 rounded-xl border border-[#e3e6e2] bg-white p-5 lg:p-8">
-                <div class="flex items-start gap-4">
-                    <img src={avatarUrl} alt="" width="64" height="64"
-                        onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=G&background=0b6b3a&color=fff&size=256&bold=true&rounded=true'"
-                        class="size-16 shrink-0 rounded-xl object-cover sm:size-20" />
-                    <div class="min-w-0 flex-1">
-                        <h1 class="page-title">{grupo.nome}</h1>
-                        <p class="mt-1.5 text-sm text-[#5b6660]">
-                            {grupo.tipo === "canal" ? "Canal" : "Grupo"} · <a href={`/categorias/${grupo.categoria}`} class="hover:text-[#0b6b3a] hover:underline">{categoriaLabel}</a>{grupo.destaque ? " · Destaque" : ""}{typeof grupo.membros === "number" && grupo.membros > 0 ? ` · ${grupo.membros.toLocaleString("pt-BR")} membros` : ""}
+            <article class="p-detail">
+                <div class="p-card-top">
+                    <span class="p-avatar" aria-hidden="true">
+                        {iniciais}
+                        {avatarUrl && <img src={avatarUrl} alt="" width="48" height="48" onerror="this.remove()" />}
+                    </span>
+                    <div style="min-width:0;flex:1">
+                        <h1 class="p-detail-title">{grupo.nome}</h1>
+                        <p class="p-card-meta">
+                            {grupo.tipo === "canal" ? "Canal" : "Grupo"} · <a href={`/categorias/${grupo.categoria}`}>{categoriaLabel}</a>{grupo.destaque && <> · <span class="p-destaque">Destaque</span></>}
                         </p>
-                        {grupo.descricao && <p class="mt-2.5 text-[0.9375rem] leading-relaxed text-[#5b6660]">{grupo.descricao}</p>}
-                        <a href={grupo.link} target="_blank" rel="nofollow noopener noreferrer" class="btn-primary mt-4 min-h-12 w-full px-6 text-base sm:w-auto">
-                            Entrar no {grupo.tipo === "canal" ? "canal" : "grupo"}
-                        </a>
-                        <p class="meta-text mt-3">Você será levado ao convite oficial no WhatsApp.</p>
                     </div>
                 </div>
+                {grupo.descricao && <p style="font-size:16px;color:var(--muted);margin-top:16px">{grupo.descricao}</p>}
 
-                <div class="mt-6 border-t border-[#e3e6e2] pt-4">
-<div
-                        class="flex min-h-[100px] max-w-full justify-center overflow-hidden"
-                    >
+                <table class="p-table">
+                    <tbody>
+                        <tr><th scope="row">Tipo</th><td>{grupo.tipo === "canal" ? "Canal" : "Grupo"}</td></tr>
+                        <tr><th scope="row">Categoria</th><td><a href={`/categorias/${grupo.categoria}`} style="color:var(--accent-ink);font-weight:600">{categoriaLabel}</a></td></tr>
+                        {membros && <tr><th scope="row">Membros</th><td>{membros.toLocaleString("pt-BR")}</td></tr>}
+                        <tr><th scope="row">Link</th><td>Convite oficial do WhatsApp</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="p-detail-actions">
+                    <button type="button" class="p-save" data-salvar-grupo={id} aria-pressed="false" aria-label={`Salvar ${grupo.nome} para voltar depois`}>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                    </button>
+                    <a href={grupo.link} target="_blank" rel="nofollow noopener noreferrer" class="p-btn">
+                        Participar no WhatsApp
+                    </a>
+                </div>
+                <p class="p-count" style="margin-top:12px">Você sai deste site e entra no convite oficial do WhatsApp. Se o link tiver expirado, volte e procure outro grupo na categoria {categoriaLabel}.</p>
+
+                <div style="margin-top:24px;border-top:1px solid var(--line);padding-top:16px">
+                    <div class="flex min-h-[100px] max-w-full justify-center overflow-hidden">
                         <script
                             async="async"
                             data-cfasync="false"
                             src="https://pl28981420.profitablecpmratenetwork.com/3aa6960b714f1d6ec8455774e5160d8e/invoke.js"
                         ></script>
-                        <div
-                            id="container-3aa6960b714f1d6ec8455774e5160d8e"
-                            class="w-full"
-                        >
-                        </div>
+                        <div id="container-3aa6960b714f1d6ec8455774e5160d8e" class="w-full"></div>
+                    </div>
                 </div>
 
                 {grupo.regras && grupo.regras.length > 0 && (
-                    <section class="mt-6 border-t border-[#e3e6e2] pt-5" aria-labelledby="regras">
+                    <section style="margin-top:24px;border-top:1px solid var(--line);padding-top:20px" aria-labelledby="regras">
                         <h2 id="regras" class="section-title">Regras da comunidade</h2>
-                        <ul class="mt-3 list-disc space-y-1.5 pl-5 text-[0.9375rem] leading-relaxed text-[#5b6660]">
-                            {grupo.regras.map((regra) => <li>{regra}</li>)}
+                        <ul class="p-rules-list">
+                            {grupo.regras.map((regra) => (
+                                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{regra}</li>
+                            ))}
                         </ul>
                     </section>
                 )}
             </article>
 
-            <div class="mt-4 grid gap-3 sm:grid-cols-2">
-                <section class="rounded-xl border border-[#e3e6e2] bg-white p-4 sm:p-5" aria-labelledby="seguranca">
-                    <h2 id="seguranca" class="text-base font-semibold">Dica de segurança</h2>
-                    <p class="meta-text mt-2 leading-relaxed">Nunca compartilhe dados pessoais nem faça transferências dentro de grupos desconhecidos. O administrador nunca pedirá sua senha ou código de confirmação.</p>
-                </section>
-                <section class="rounded-xl border border-[#e3e6e2] bg-white p-4 sm:p-5" aria-labelledby="como-funciona">
-                    <h2 id="como-funciona" class="text-base font-semibold">Como funciona</h2>
-                    <p class="meta-text mt-2 leading-relaxed">Ao tocar em entrar, o WhatsApp abre na tela do convite. Se o link tiver expirado, volte e procure outro grupo na categoria {categoriaLabel}.</p>
-                </section>
-            </div>
+            <section class="p-notice" aria-labelledby="seguranca">
+                <h2 id="seguranca">Dica de segurança</h2>
+                <p>Nunca compartilhe dados pessoais nem faça transferências dentro de grupos desconhecidos. O administrador nunca pedirá sua senha ou código de confirmação.</p>
+            </section>
         </div>
     </Container>
 </Layout>

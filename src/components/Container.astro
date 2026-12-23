@@ -1,7 +1,7 @@
 ---
 import type { ContainerProps as Props } from "~/types";
 const { class: className = "", contain = true } = Astro.props;
-const classes = `${className} ${contain ? "container mx-auto" : ""}`;
+const classes = `${className} ${contain ? "wrap" : ""}`;
 ---
 
 <div class={classes}>

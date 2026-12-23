@@ -1,6 +1,7 @@
 ---
 import Layout from "~/layouts/Layout.astro";
 import Container from "~/components/Container.astro";
+import CategoryTile from "~/components/CategoryTile.astro";
 
 const categoriasPopulares = [
 	{ slug: "amizade", label: "Amizade" },
@@ -17,27 +18,30 @@ const categoriasPopulares = [
 	description="A página que você procura não existe ou foi movida. Busque grupos de WhatsApp por categoria no gruposwhatsapp.online."
 	noindex
 >
-	<div class="py-8 lg:py-16">
-		<Container>
-			<div class="mx-auto max-w-2xl text-center">
-				<p class="meta-text mb-3">Erro 404</p>
-				<h1 class="page-title mb-4">Página não encontrada</h1>
-				<p class="mb-6 text-[0.9375rem] leading-relaxed text-[#5b6660]">
-					O endereço que você acessou não existe ou foi movido. Busque um grupo pelo nome ou navegue pelas categorias populares.
-				</p>
-				<form action="/categorias" method="get" class="flex gap-2 max-w-xl mx-auto mb-8">
-					<label for="busca-404" class="sr-only">Buscar grupos</label>
-					<input id="busca-404" type="text" name="search" placeholder="Ex.: vagas, futebol, achadinhos..." class="!mt-0 min-h-12 min-w-0 flex-1 !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]" />
-					<button type="submit" class="btn-primary min-h-12 shrink-0 px-5">Buscar</button>
-				</form>
-				<h2 class="text-base font-semibold">Categorias populares</h2>
-				<div class="mx-auto mb-8 mt-3 grid max-w-xl grid-cols-2 gap-x-6 text-left">
-					{categoriasPopulares.map((cat) => (
-						<a href={`/categorias/${cat.slug}`} class="flex min-h-11 items-center justify-between border-b border-[#e3e6e2] py-1.5 text-[0.9375rem] transition-colors duration-200 hover:text-[#0b6b3a]">{cat.label}</a>
-					))}
+	<Container>
+		<div class="p-page" style="max-width:640px">
+			<p class="p-count">Erro 404</p>
+			<h1 class="page-title" style="margin-top:10px">Página não encontrada</h1>
+			<p class="p-lead-sm">O endereço que você acessou não existe ou foi movido. Busque um grupo pelo tema ou abra uma categoria.</p>
+			<form action="/categorias" method="get" role="search" class="p-search">
+				<label class="sr-only" for="busca-404">Buscar grupos</label>
+				<span class="p-search-field">
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+					<input id="busca-404" type="search" name="search" placeholder="Buscar por tema, por exemplo: vagas" />
+				</span>
+				<button type="submit">Buscar</button>
+			</form>
+			<section class="p-section" aria-labelledby="categorias-populares-404">
+				<div class="p-section-head">
+					<h2 id="categorias-populares-404" class="section-title">Categorias populares</h2>
+					<a href="/categorias">Ver todas</a>
 				</div>
-				<a href="/" class="font-semibold text-[#0b6b3a] hover:underline">Voltar para a página inicial</a>
-			</div>
-		</Container>
-	</div>
+				<ul class="p-cat-grid">
+					{categoriasPopulares.map((cat, i) => (
+						<CategoryTile slug={cat.slug} label={cat.label} extra={i >= 4} />
+					))}
+				</ul>
+			</section>
+		</div>
+	</Container>
 </Layout>

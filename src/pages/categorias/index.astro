@@ -4,6 +4,8 @@ import Container from "~/components/Container.astro";
 import { getGruposAprovados, categoriasPorGrupo, type Grupo } from "~/lib/grupos";
 import { registrarPesquisaGrupo } from "~/lib/pesquisasGrupos";
 import ShowGroups from "~/components/ShowGroups.astro";
+import CategoryTile from "~/components/CategoryTile.astro";
+import { todasCategorias } from "~/lib/categorias";
 
 const url = new URL(Astro.request.url);
 const rawSearch = url.searchParams.get("search")?.trim() ?? "";
@@ -39,50 +41,77 @@ const pageTitle = searchQuery
     description="Navegue por todas as categorias e encontre seu grupo de WhatsApp ideal. Amizade, namoro, figurinhas, jogos e muito mais."
 >
     <Container>
-        <div class="py-6 lg:py-12">
+        <div class="p-page">
             {searchQuery ? (
                 <>
-                    <p class="text-sm text-[#5b6660]"><a href="/" class="hover:text-[#0b6b3a] hover:underline">Início</a> · Busca</p>
-                    <h1 class="page-title mt-2">{searchResults.length} {searchResults.length === 1 ? "resultado" : "resultados"} para “{rawSearch}”</h1>
-                    <form action="/categorias" method="get" role="search" class="mt-4 flex max-w-2xl gap-2">
+                    <p class="p-breadcrumb"><a href="/">Início</a> · Busca</p>
+                    <h1 class="page-title" style="margin-top:14px">{searchResults.length} {searchResults.length === 1 ? "resultado" : "resultados"} para “{rawSearch}”</h1>
+                    <form action="/categorias" method="get" role="search" class="p-search">
                         <label class="sr-only" for="busca-categorias">Buscar grupos</label>
-                        <input id="busca-categorias" type="search" name="search" value={rawSearch} placeholder="Buscar grupo ou categoria"
-                            class="!mt-0 min-h-12 min-w-0 flex-1 !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]" />
-                        <button type="submit" class="btn-primary min-h-12 shrink-0 px-5">Buscar</button>
+                        <span class="p-search-field">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input id="busca-categorias" type="search" name="search" value={rawSearch} placeholder="Buscar por tema, por exemplo: vagas" />
+                        </span>
+                        <button type="submit">Buscar</button>
                     </form>
-                    <ShowGroups grupos={searchResults} />
-                    {searchResults.length === 0 && (
-                        <p class="meta-text mt-4">Tente outras palavras ou <a href="/categorias" class="font-semibold text-[#0b6b3a] hover:underline">navegue pelas categorias</a>.</p>
+                    {searchResults.length === 0 ? (
+                        <div class="p-empty">
+                            <h3>Nenhum grupo encontrado</h3>
+                            <p>Tente outro termo ou envie seu grupo para abrir essa categoria.</p>
+                            <a href="/enviar-grupo" class="p-btn">Enviar grupo</a>
+                        </div>
+                    ) : (
+                        <ShowGroups grupos={searchResults} />
                     )}
                 </>
             ) : (
                 <>
-                    <h1 class="page-title">Categorias de grupos</h1>
-                    <p class="mt-2 max-w-2xl text-[0.9375rem] text-[#5b6660]">Escolha um tema para ver os grupos e canais disponíveis, ou busque pelo nome.</p>
-                    <form action="/categorias" method="get" role="search" class="mt-4 flex max-w-2xl gap-2">
-                        <label class="sr-only" for="busca-categorias">Buscar grupos</label>
-                        <input id="busca-categorias" type="search" name="search" placeholder="Buscar grupo ou categoria"
-                            class="!mt-0 min-h-12 min-w-0 flex-1 !rounded-xl !border !border-[#c9d4cc] !px-4 !py-3 !text-base focus:!outline-[#0b6b3a]" />
-                        <button type="submit" class="btn-primary min-h-12 shrink-0 px-5">Buscar</button>
-                    </form>
-                    <div class="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
-                        {categoriasPorGrupo.map((grupo) => (
-                            <section aria-label={grupo.grupo}>
-                                <h2 class="text-base font-semibold text-[#1c2420]">{grupo.grupo}</h2>
-                                <ul class="mt-2 divide-y divide-[#e3e6e2] border-y border-[#e3e6e2]">
-                                    {grupo.items.map((cat) => (
-                                        <li>
-                                            <a href={`/categorias/${cat.slug}`} class="flex min-h-11 items-center justify-between gap-2 py-1.5 text-[0.9375rem] transition-colors duration-200 hover:text-[#0b6b3a]">
-                                                {cat.label}<span aria-hidden="true" class="text-[#5b6660]">›</span>
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </section>
+                    <h1 class="page-title">Categorias</h1>
+                    <p class="p-lead-sm">Abra uma categoria para ver os grupos e canais disponíveis.</p>
+                    <div class="p-search" role="search">
+                        <label class="sr-only" for="busca-categoria">Buscar categoria</label>
+                        <span class="p-search-field">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input id="busca-categoria" type="search" placeholder="Buscar categoria" autocomplete="off" />
+                        </span>
+                    </div>
+                    <ul class="p-cat-list" id="lista-categorias">
+                        {todasCategorias.map((cat) => (
+                            <CategoryTile slug={cat.slug} label={cat.label} chevron />
                         ))}
+                    </ul>
+                    <div class="p-empty hidden" id="categorias-vazio">
+                        <h3>Nenhuma categoria encontrada</h3>
+                        <p>Tente outro termo ou envie seu grupo para abrir essa categoria.</p>
+                        <a href="/enviar-grupo" class="p-btn">Enviar grupo</a>
                     </div>
                 </>
             )}
         </div>
     </Container>
 </Layout>
+
+<script>
+    function initBuscaCategoria() {
+        const input = document.getElementById("busca-categoria") as HTMLInputElement | null;
+        const lista = document.getElementById("lista-categorias");
+        const vazio = document.getElementById("categorias-vazio");
+        if (!input || !lista || input.dataset.init === "true") return;
+        input.dataset.init = "true";
+        const itens = Array.from(lista.querySelectorAll<HTMLElement>("[data-categoria-item]"));
+        const normalizar = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        input.addEventListener("input", () => {
+            const termo = normalizar(input.value.trim());
+            let visiveis = 0;
+            itens.forEach((item) => {
+                const mostrar = !termo || normalizar(item.dataset.busca ?? "").includes(termo);
+                item.classList.toggle("hidden", !mostrar);
+                if (mostrar) visiveis += 1;
+            });
+            vazio?.classList.toggle("hidden", visiveis !== 0);
+            lista.classList.toggle("hidden", visiveis === 0);
+        });
+    }
+    initBuscaCategoria();
+    document.addEventListener("astro:page-load", initBuscaCategoria);
+</script>

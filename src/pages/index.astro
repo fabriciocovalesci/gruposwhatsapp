@@ -8,6 +8,7 @@ import {
 	todasCategorias,
 } from "~/lib/grupos";
 import GroupCard from "~/components/GroupCard.astro";
+import CategoryTile from "~/components/CategoryTile.astro";
 
 const faqItems = [
 	{
@@ -82,7 +83,7 @@ const categoriasPopulares = [
 	"amizade", "vagas", "achadinhos", "ofertas", "futebol", "divulgacao",
 	"namoro", "cidades", "figurinhas", "games", "compra-e-venda", "redes-sociais",
 ].map((slug) => todasCategorias.find((c) => c.slug === slug)).filter(Boolean);
-const buscasFrequentes = ["Vagas de emprego", "Achadinhos", "Futebol", "Amizade", "Ofertas"];
+const buscasFrequentes = ["Vagas", "Achadinhos", "Futebol"];
 const hasMore = normalBatch.length === 10;
 ---
 
@@ -92,94 +93,109 @@ const hasMore = normalBatch.length === 10;
 >
 	<script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 
-	<section class="border-b border-[#e3e6e2] bg-white">
-		<Container>
-			<div class="mx-auto max-w-3xl py-6 lg:py-12">
-				<h1 class="page-title text-center">Encontre grupos de WhatsApp</h1>
-				<p class="mx-auto mt-2 max-w-xl text-center text-[0.9375rem] leading-snug text-[#5b6660]">Grupos e canais organizados por categoria.</p>
-				<form action="/categorias" method="get" role="search" class="mt-4 flex gap-2">
-					<label class="sr-only" for="busca-home">Buscar grupos</label>
-					<input id="busca-home" type="search" name="search" placeholder="Buscar grupo ou categoria"
-						class="!mt-0 min-h-12 min-w-0 flex-1 !rounded-xl !border !border-[#c9d4cc] !px-4 !py-2.5 !text-base focus:!outline-[#0b6b3a]" />
-					<button type="submit" class="btn-primary min-h-12 shrink-0 px-5">Buscar</button>
-				</form>
-				<p class="mt-3 overflow-x-auto whitespace-nowrap text-center text-[0.8125rem] text-[#5b6660] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-					Buscas frequentes:
-					{buscasFrequentes.map((termo, i) => (
-						<>{i > 0 && <span aria-hidden="true"> · </span>}<a class="font-medium text-[#0b6b3a] hover:underline" href={`/categorias?search=${encodeURIComponent(termo)}`}>{termo}</a></>
-					))}
-				</p>
-			</div>
-		</Container>
-	</section>
-
 	<Container>
-		<section class="py-6 lg:py-10" aria-labelledby="categorias-populares">
-			<div class="flex items-baseline justify-between gap-4">
+		<div class="p-home">
+			<h1 class="p-h1-home">Encontre grupos e canais de WhatsApp</h1>
+			<p class="p-lead">Busque pelo tema ou abra uma categoria. Os links são revisados e você não precisa de conta para participar.</p>
+			<form action="/categorias" method="get" role="search" class="p-search">
+				<label class="sr-only" for="busca-home">Buscar grupos</label>
+				<span class="p-search-field">
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+					<input id="busca-home" type="search" name="search" placeholder="Buscar por tema, por exemplo: vagas" />
+				</span>
+				<button type="submit">Buscar</button>
+			</form>
+			<p class="p-frequentes">
+				<span>Buscas frequentes:</span>
+				{buscasFrequentes.map((termo) => (
+					<a href={`/categorias?search=${encodeURIComponent(termo)}`}>{termo}</a>
+				))}
+			</p>
+		</div>
+
+		<section class="p-section" aria-labelledby="categorias-populares">
+			<div class="p-section-head">
 				<h2 id="categorias-populares" class="section-title">Categorias populares</h2>
-				<a href="/categorias" class="shrink-0 text-sm font-semibold text-[#0b6b3a] hover:underline">Ver todas as {todasCategorias.length}</a>
+				<a href="/categorias">Ver todas</a>
 			</div>
-			<ul class="mt-3 grid grid-cols-2 gap-x-5 sm:grid-cols-3 lg:grid-cols-4">
-				{categoriasPopulares.map((cat) => cat && (
-					<li class="border-b border-[#e3e6e2]">
-						<a href={`/categorias/${cat.slug}`} class="flex min-h-11 items-center justify-between gap-2 py-1.5 text-sm font-medium transition-colors duration-200 hover:text-[#0b6b3a]">
-							{cat.label}<span aria-hidden="true" class="text-[#5b6660]">›</span>
-						</a>
-					</li>
+			<ul class="p-cat-grid">
+				{categoriasPopulares.map((cat, i) => cat && (
+					<CategoryTile slug={cat.slug} label={cat.label} extra={i >= 4} />
 				))}
 			</ul>
 		</section>
 
 		{fixados.length > 0 && (
-			<section class="border-t border-[#e3e6e2] py-6 lg:py-10" aria-labelledby="grupos-destaque">
-				<h2 id="grupos-destaque" class="section-title">Grupos em destaque</h2>
-				<div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+			<section class="p-section" aria-labelledby="grupos-destaque">
+				<div class="p-section-head">
+					<h2 id="grupos-destaque" class="section-title">Grupos em destaque</h2>
+					<span class="aux">Selecionados pela equipe e identificados no card.</span>
+				</div>
+				<div class="p-cards">
 					{fixados.map((grupo) => <GroupCard grupo={grupo} />)}
 				</div>
 			</section>
 		)}
 
-		<section class="border-t border-[#e3e6e2] py-6 lg:py-10" aria-labelledby="grupos-recentes">
-			<div class="flex items-baseline justify-between gap-4">
-				<h2 id="grupos-recentes" class="section-title">Grupos recentes</h2>
-				<a href="/categorias" class="shrink-0 text-sm font-semibold text-[#0b6b3a] hover:underline">Explorar categorias</a>
+		<section class="p-section" aria-labelledby="grupos-recentes">
+			<div class="p-section-head">
+				<h2 id="grupos-recentes" class="section-title">Adicionados recentemente</h2>
+				<a href="/categorias">Explorar categorias</a>
 			</div>
 			{recentes.length === 0 ? (
-				<p class="meta-text mt-4">Nenhum grupo recente no momento. Navegue pelas categorias para encontrar comunidades.</p>
+				<div class="p-empty">
+					<h3>Nenhum grupo recente</h3>
+					<p>Navegue pelas categorias para encontrar comunidades.</p>
+					<a href="/categorias" class="p-btn">Explorar categorias</a>
+				</div>
 			) : (
-				<div id="grupos-grid" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
-					data-last-id={initialLastId} data-has-more={hasMore ? "true" : "false"}>
+				<div id="grupos-grid" class="p-cards" data-last-id={initialLastId} data-has-more={hasMore ? "true" : "false"}>
 					{recentes.map((grupo) => <GroupCard grupo={grupo} />)}
 				</div>
 			)}
-			<div id="loading-trigger" class:list={["flex justify-center py-10", !hasMore && "hidden"]}>
-				<p class="flex items-center gap-3 text-sm text-[#5b6660]">
-					<span class="size-5 animate-spin rounded-full border-2 border-[#c9d4cc] border-t-[#0b6b3a]" aria-hidden="true"></span>
-					Carregando mais grupos
-				</p>
+			<div id="loading-trigger" class:list={["p-count", !hasMore && "hidden"]} style="text-align:center;padding-block:24px" role="status">
+				Carregando mais grupos
 			</div>
 		</section>
 
-		<section class="border-t border-[#e3e6e2] py-6 lg:py-10" aria-labelledby="divulgue">
-			<div class="flex flex-col items-start justify-between gap-4 rounded-xl border border-[#e3e6e2] bg-white p-5 sm:flex-row sm:items-center">
+		<section class="p-section" aria-labelledby="como-funciona">
+			<h2 id="como-funciona" class="section-title">Como funciona</h2>
+			<div class="p-steps">
+				<div class="p-step">
+					<p class="p-step-n">Passo 1</p>
+					<h3>Busque ou escolha uma categoria</h3>
+					<p>Use a busca no topo da página ou abra uma categoria com grupos ativos.</p>
+				</div>
+				<div class="p-step">
+					<p class="p-step-n">Passo 2</p>
+					<h3>Toque em Participar</h3>
+					<p>Você vai direto para o WhatsApp. Não precisa criar conta neste site.</p>
+				</div>
+				<div class="p-step">
+					<p class="p-step-n">Passo 3</p>
+					<h3>Salve para voltar depois</h3>
+					<p>Grupos salvos e enviados ficam em Meus Grupos, neste aparelho.</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="p-section" aria-labelledby="divulgue">
+			<div class="p-cta">
 				<div>
 					<h2 id="divulgue" class="section-title">Tem um grupo ou canal?</h2>
-					<p class="mt-0.5 text-[0.8125rem] leading-snug text-[#5b6660]">Divulgue gratuitamente. O cadastro passa por moderação antes de aparecer no diretório.</p>
+					<p>Divulgue grátis para quem está procurando. O envio passa por revisão antes de aparecer no site.</p>
 				</div>
-				<a href="/enviar-grupo" class="btn-primary shrink-0">Enviar meu grupo</a>
+				<a href="/enviar-grupo" class="p-btn">Enviar meu grupo</a>
 			</div>
 		</section>
 
-		<section class="border-t border-[#e3e6e2] py-6 lg:py-10" aria-labelledby="perguntas">
+		<section class="p-section" aria-labelledby="perguntas">
 			<h2 id="perguntas" class="section-title">Perguntas frequentes</h2>
-			<div class="mt-4 divide-y divide-[#e3e6e2] border-y border-[#e3e6e2]">
+			<div class="p-faq">
 				{faqItems.map((item) => (
-					<details class="group bg-transparent">
-						<summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 text-base font-semibold [&::-webkit-details-marker]:hidden">
-							{item.question}
-							<span aria-hidden="true" class="shrink-0 text-[#5b6660] transition-transform duration-200 group-open:rotate-180">⌄</span>
-						</summary>
-						<p class="max-w-3xl pb-4 text-[0.9375rem] leading-relaxed text-[#5b6660]">{item.answer}</p>
+					<details>
+						<summary>{item.question}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+						<p>{item.answer}</p>
 					</details>
 				))}
 			</div>
@@ -231,28 +247,34 @@ const hasMore = normalBatch.length === 10;
 
 		function createCard(grupo: any) {
 			const article = document.createElement("article");
-			article.className = "flex h-full flex-col rounded-xl border border-[#e3e6e2] bg-white p-5 transition-[border-color,box-shadow] duration-200 hover:border-[#c9d4cc] hover:shadow-[0_2px_12px_rgb(0_0_0/0.05)]";
+			article.className = "p-card";
 			const labelCat = getLabelCategoria(grupo.categoria) || grupo.categoria;
 			const tipoLabel = grupo.tipo === "canal" ? "Canal" : "Grupo";
-			const avatarUrl = grupo.foto || `https://ui-avatars.com/api/?name=${encodeURIComponent((grupo.nome ?? "G").slice(0, 2))}&background=0b6b3a&color=fff&size=128&bold=true&rounded=true`;
+			const iniciais = String(grupo.nome ?? "G").trim().split(/\s+/).slice(0, 2).map((p: string) => p[0]?.toUpperCase()).join("") || "G";
 			const membros = typeof grupo.membros === "number" && grupo.membros > 0
-				? ` · ${grupo.membros.toLocaleString("pt-BR")} membros` : "";
+				? `<p class="p-card-stats">${grupo.membros.toLocaleString("pt-BR")} membros</p>` : "";
 			article.innerHTML = `
-				<div class="flex items-start gap-3">
-					<img src="${escapeHtml(avatarUrl)}" alt="" loading="lazy" width="52" height="52"
-						onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=G&background=0b6b3a&color=fff&size=128&bold=true&rounded=true'"
-						class="size-12 shrink-0 rounded-lg object-cover" />
-					<div class="min-w-0 flex-1">
-						<h3 class="line-clamp-2 text-[0.9375rem] font-semibold leading-snug text-[#1c2420]">${escapeHtml(grupo.nome)}</h3>
-						<p class="mt-0.5 text-[0.8125rem] leading-snug text-[#5b6660]">${tipoLabel} · <a href="/categorias/${escapeHtml(grupo.categoria)}" class="hover:text-[#0b6b3a] hover:underline">${escapeHtml(labelCat)}</a>${grupo.destaque ? " · Destaque" : ""}${membros}</p>
+				<div class="p-card-top">
+					<span class="p-avatar" aria-hidden="true">${escapeHtml(iniciais)}${grupo.foto ? `<img src="${escapeHtml(grupo.foto)}" alt="" loading="lazy" width="48" height="48" onerror="this.remove()" />` : ""}</span>
+					<div style="min-width:0;flex:1">
+						<h3 class="p-card-title"><a href="/grupo/${escapeHtml(grupo.id)}">${escapeHtml(grupo.nome)}</a></h3>
+						<p class="p-card-meta">${tipoLabel} · <a href="/categorias/${escapeHtml(grupo.categoria)}">${escapeHtml(labelCat)}</a>${grupo.destaque ? ' · <span class="p-destaque">Destaque</span>' : ""}</p>
 					</div>
 				</div>
-				${grupo.descricao ? `<p class="mt-2 line-clamp-2 text-sm leading-normal text-[#5b6660]">${escapeHtml(grupo.descricao)}</p>` : ""}
-				<div class="mt-auto flex justify-end pt-3">
-					<a href="/grupo/${escapeHtml(grupo.id)}" aria-label="Participar do grupo ${escapeHtml(grupo.nome)}" class="btn-primary !min-h-10 px-5 text-sm">Participar</a>
+				${grupo.descricao ? `<p class="p-card-desc">${escapeHtml(grupo.descricao)}</p>` : ""}
+				${membros}
+				<div class="p-card-foot">
+					<button type="button" class="p-save" data-salvar-grupo="${escapeHtml(grupo.id)}" aria-pressed="false" aria-label="Salvar ${escapeHtml(grupo.nome)} para voltar depois"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+					<a href="/grupo/${escapeHtml(grupo.id)}" aria-label="Participar do grupo ${escapeHtml(grupo.nome)}" class="p-btn p-participar">Participar</a>
 				</div>`;
+			try {
+				const salvos = JSON.parse(localStorage.getItem("grupos_salvos") || "[]");
+				const btn = article.querySelector("[data-salvar-grupo]");
+				if (btn && Array.isArray(salvos)) btn.setAttribute("aria-pressed", String(salvos.includes(grupo.id)));
+			} catch {}
 			return article;
-		}
+	}
+
 	}
 
 	initInfiniteScroll();

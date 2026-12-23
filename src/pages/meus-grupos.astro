@@ -5,37 +5,48 @@ const siteName = "gruposwhatsapp.online";
 ---
 
 <Layout
-    pageTitle={`Gerenciar Meus Grupos - ${siteName}`}
-    description="Acesse e gerencie os grupos de WhatsApp que você enviou para o nosso diretório."
+    pageTitle={`Meus Grupos - ${siteName}`}
+    description="Grupos e canais que você enviou ou salvou neste aparelho, sem precisar de conta."
 >
     <Container>
-        <div class="mx-auto max-w-4xl py-6 lg:py-12">
-            <div class="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <h1 class="page-title">Meus grupos</h1>
-                    <p class="mt-1.5 max-w-xl text-[0.9375rem] text-[#5b6660]">Grupos que você enviou neste aparelho. Eles ficam salvos no navegador, sem conta e sem senha.</p>
+        <div class="p-page">
+            <h1 class="page-title">Meus Grupos</h1>
+            <p class="p-lead-sm">Grupos que você enviou e grupos que salvou para voltar depois, neste aparelho.</p>
+
+            <div class="p-notice">
+                <h2>Salvos neste aparelho, sem precisar de conta</h2>
+                <p>Esta lista fica guardada no navegador deste aparelho. Se você trocar de aparelho ou limpar os dados do navegador, ela não acompanha você.</p>
+            </div>
+
+            <div id="grupos-loading" style="text-align:center;padding-block:36px" role="status">
+                <p class="p-count">Carregando seus grupos</p>
+            </div>
+
+            <section id="secao-enviados" class="p-section hidden" aria-labelledby="enviados-titulo">
+                <div class="p-section-head">
+                    <h2 id="enviados-titulo" class="section-title">Enviados por você</h2>
+                    <span class="aux" id="enviados-count"></span>
                 </div>
-                <a href="/enviar-grupo" class="btn-primary">Enviar novo grupo</a>
-            </div>
-
-            <p class="meta-text mt-5 rounded-xl border border-[#e3e6e2] bg-white px-4 py-3">
-                Para gerenciar, use sempre o mesmo navegador. Se limpar os dados do navegador, basta reenviar o grupo para ele voltar a aparecer aqui.
-            </p>
-
-            <div id="grupos-loading" class="py-10 text-center" role="status">
-                <span class="inline-block size-8 animate-spin rounded-full border-2 border-[#c9d4cc] border-t-[#0b6b3a]" aria-hidden="true"></span>
-                <p class="meta-text mt-3">Carregando seus grupos</p>
-            </div>
-
-            <div id="grupos-container" class="hidden grid-cols-1 gap-3 pt-5 sm:grid-cols-2"></div>
-
-            <div id="grupos-vazio" class="hidden pt-6">
-                <div class="rounded-xl border border-dashed border-[#c9d4cc] bg-white px-5 py-10 text-center">
-                    <h2 class="text-base font-semibold">Nenhum grupo neste aparelho</h2>
-                    <p class="meta-text mx-auto mt-2 max-w-sm">Você ainda não enviou nenhum grupo por aqui, ou os dados do navegador foram limpos.</p>
-                    <a href="/enviar-grupo" class="btn-primary mt-5">Enviar meu primeiro grupo</a>
+                <div id="enviados-container" class="p-cards"></div>
+                <div id="enviados-vazio" class="p-empty hidden">
+                    <h3>Nenhum grupo enviado</h3>
+                    <p>Você ainda não enviou nenhum grupo por aqui.</p>
+                    <a href="/enviar-grupo" class="p-btn">Enviar meu grupo</a>
                 </div>
-            </div>
+            </section>
+
+            <section id="secao-salvos" class="p-section hidden" aria-labelledby="salvos-titulo">
+                <div class="p-section-head">
+                    <h2 id="salvos-titulo" class="section-title">Salvos para voltar depois</h2>
+                    <span class="aux" id="salvos-count"></span>
+                </div>
+                <div id="salvos-container" class="p-cards"></div>
+                <div id="salvos-vazio" class="p-empty hidden">
+                    <h3>Nenhum grupo salvo</h3>
+                    <p>Toque no marcador de um grupo para salvá-lo aqui e voltar depois.</p>
+                    <a href="/categorias" class="p-btn">Explorar categorias</a>
+                </div>
+            </section>
         </div>
     </Container>
 </Layout>
@@ -55,57 +66,94 @@ const siteName = "gruposwhatsapp.online";
         rejeitado: "Não aprovado",
     };
 
-    async function carregarGrupos() {
-        const container = document.getElementById("grupos-container");
-        const loading = document.getElementById("grupos-loading");
-        const vazio = document.getElementById("grupos-vazio");
-        if (!container || !loading || !vazio) return;
+    function lerIds(chave: string): string[] {
         try {
-            // Mesma chave de sempre: os grupos do usuário vivem neste localStorage.
-            const ids = JSON.parse(localStorage.getItem("meus_grupos") || "[]");
-            if (!Array.isArray(ids) || ids.length === 0) {
-                loading.classList.add("hidden");
-                vazio.classList.remove("hidden");
-                return;
-            }
-            const grupos = await getGruposByIds(ids);
-            if (grupos.length === 0) {
-                loading.classList.add("hidden");
-                vazio.classList.remove("hidden");
-                return;
-            }
-            container.innerHTML = grupos.map((grupo) => {
-                const foto = grupo.foto || "https://ui-avatars.com/api/?name=" +
-                    encodeURIComponent((grupo.nome ?? "G").slice(0, 2)) +
-                    "&background=0b6b3a&color=fff&size=128&bold=true&rounded=true";
-                const categoria = getLabelCategoria(grupo.categoria) || grupo.categoria;
-                return `
-                <article class="flex h-full flex-col rounded-xl border border-[#e3e6e2] bg-white p-4">
-                    <div class="flex items-start gap-3">
-                        <img src="${escapeHtml(foto)}" alt="" loading="lazy" width="52" height="52"
-                            onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=G&background=0b6b3a&color=fff&size=128&bold=true&rounded=true'"
-                            class="size-12 shrink-0 rounded-lg object-cover" />
-                        <div class="min-w-0 flex-1">
-                            <h2 class="line-clamp-2 text-[0.9375rem] font-semibold leading-snug">${escapeHtml(grupo.nome)}</h2>
-                            <p class="mt-0.5 text-[0.8125rem] leading-snug text-[#5b6660]">${escapeHtml(statusLabel[grupo.status] ?? grupo.status)} · ${escapeHtml(categoria)}</p>
-                        </div>
-                    </div>
-                    ${grupo.descricao ? `<p class="mt-2 line-clamp-2 text-sm leading-normal text-[#5b6660]">${escapeHtml(grupo.descricao)}</p>` : ""}
-                    <div class="mt-auto flex gap-2 pt-3">
-                        <a href="/grupo/${escapeHtml(grupo.id)}" class="btn-primary !min-h-10 flex-1 text-sm">Ver página</a>
-                        <a href="/enviar-grupo?edit=${escapeHtml(grupo.id)}" class="btn-secondary !min-h-10 flex-1 text-sm">Editar</a>
-                    </div>
-                </article>`;
-            }).join("");
-            loading.classList.add("hidden");
-            container.classList.remove("hidden");
-            container.classList.add("grid");
-        } catch (err) {
-            console.error(err);
-            loading.classList.add("hidden");
-            vazio.classList.remove("hidden");
+            const v = JSON.parse(localStorage.getItem(chave) || "[]");
+            return Array.isArray(v) ? v : [];
+        } catch {
+            return [];
         }
     }
+
+    function cardHtml(grupo: any, modo: "enviado" | "salvo"): string {
+        const categoria = getLabelCategoria(grupo.categoria) || grupo.categoria;
+        const tipo = grupo.tipo === "canal" ? "Canal" : "Grupo";
+        const iniciais = String(grupo.nome ?? "G").trim().split(/\s+/).slice(0, 2)
+            .map((p: string) => p[0]?.toUpperCase()).join("") || "G";
+        const meta = modo === "enviado"
+            ? `${escapeHtml(statusLabel[grupo.status] ?? grupo.status)} · ${escapeHtml(categoria)}`
+            : `${tipo} · ${escapeHtml(categoria)}${grupo.destaque ? ' · <span class="p-destaque">Destaque</span>' : ""}`;
+        const membros = typeof grupo.membros === "number" && grupo.membros > 0
+            ? `<p class="p-card-stats">${grupo.membros.toLocaleString("pt-BR")} membros</p>` : "";
+        const acoes = modo === "enviado"
+            ? `<button type="button" class="p-btn-ghost" data-remover-enviado="${escapeHtml(grupo.id)}">Remover</button>
+               <a href="/enviar-grupo?edit=${escapeHtml(grupo.id)}" class="p-btn-ghost" style="flex:1">Editar</a>
+               <a href="/grupo/${escapeHtml(grupo.id)}" class="p-btn p-participar">Ver página</a>`
+            : `<button type="button" class="p-btn-ghost" data-remover-salvo="${escapeHtml(grupo.id)}">Remover</button>
+               <a href="/grupo/${escapeHtml(grupo.id)}" class="p-btn p-participar">Participar</a>`;
+        return `
+        <article class="p-card">
+            <div class="p-card-top">
+                <span class="p-avatar" aria-hidden="true">${escapeHtml(iniciais)}${grupo.foto ? `<img src="${escapeHtml(grupo.foto)}" alt="" loading="lazy" width="48" height="48" onerror="this.remove()" />` : ""}</span>
+                <div style="min-width:0;flex:1">
+                    <h3 class="p-card-title"><a href="/grupo/${escapeHtml(grupo.id)}">${escapeHtml(grupo.nome)}</a></h3>
+                    <p class="p-card-meta">${meta}</p>
+                </div>
+            </div>
+            ${grupo.descricao ? `<p class="p-card-desc">${escapeHtml(grupo.descricao)}</p>` : ""}
+            ${membros}
+            <div class="p-card-foot">${acoes}</div>
+        </article>`;
+    }
+
+    async function carregarGrupos() {
+        const loading = document.getElementById("grupos-loading");
+        const secaoEnviados = document.getElementById("secao-enviados");
+        const secaoSalvos = document.getElementById("secao-salvos");
+        if (!loading || !secaoEnviados || !secaoSalvos) return;
+        try {
+            // meus_grupos: enviados (chave de sempre). grupos_salvos: salvos (chave nova, aditiva).
+            const [enviados, salvos] = await Promise.all([
+                getGruposByIds(lerIds("meus_grupos")),
+                getGruposByIds(lerIds("grupos_salvos")),
+            ]);
+            const render = (grupos: any[], modo: "enviado" | "salvo", prefixo: string) => {
+                const container = document.getElementById(`${prefixo}-container`)!;
+                const vazio = document.getElementById(`${prefixo}-vazio`)!;
+                const count = document.getElementById(`${prefixo}-count`)!;
+                container.innerHTML = grupos.map((g) => cardHtml(g, modo)).join("");
+                container.classList.toggle("hidden", grupos.length === 0);
+                vazio.classList.toggle("hidden", grupos.length !== 0);
+                count.textContent = `${grupos.length} ${grupos.length === 1 ? "grupo" : "grupos"}`;
+            };
+            render(enviados, "enviado", "enviados");
+            render(salvos, "salvo", "salvos");
+        } catch (err) {
+            console.error(err);
+        } finally {
+            loading.classList.add("hidden");
+            secaoEnviados.classList.remove("hidden");
+            secaoSalvos.classList.remove("hidden");
+        }
+    }
+
+    document.addEventListener("click", (e) => {
+        const alvo = e.target as HTMLElement;
+        const btnEnviado = alvo.closest<HTMLElement>("[data-remover-enviado]");
+        const btnSalvo = alvo.closest<HTMLElement>("[data-remover-salvo]");
+        if (btnEnviado) {
+            const id = btnEnviado.dataset.removerEnviado;
+            localStorage.setItem("meus_grupos", JSON.stringify(lerIds("meus_grupos").filter((x) => x !== id)));
+            document.dispatchEvent(new CustomEvent("grupos-salvos-mudou"));
+            carregarGrupos();
+        }
+        if (btnSalvo) {
+            const id = btnSalvo.dataset.removerSalvo;
+            localStorage.setItem("grupos_salvos", JSON.stringify(lerIds("grupos_salvos").filter((x) => x !== id)));
+            document.dispatchEvent(new CustomEvent("grupos-salvos-mudou"));
+            carregarGrupos();
+        }
+    });
 
     carregarGrupos();
     document.addEventListener("astro:after-swap", carregarGrupos);

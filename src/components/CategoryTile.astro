@@ -1,0 +1,71 @@
+---
+interface Props {
+	slug: string;
+	label: string;
+	count?: number | null;
+	extra?: boolean;
+	chevron?: boolean;
+}
+const { slug, label, count = null, extra = false, chevron = false } = Astro.props;
+
+// Ícones neutros equivalentes aos do protótipo, um por tema.
+const icons: Record<string, string> = {
+	amizade: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+	vagas: "M4 7h16v13H4zM9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16",
+	achadinhos: "M6 7h15l-1.5 9h-12zM6 7L5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01",
+	ofertas: "M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
+	futebol: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 8l3 2.2-1.1 3.6H10.1L9 10.2zM12 2v6M21 10l-6 .2M17.5 19.5 14 13.8M6.5 19.5 10 13.8M3 10l6 .2",
+	divulgacao: "m3 11 18-7-4 16-5-6-9-3ZM12 14l9-10",
+	namoro: "M19 14c1.5-1.5 3-3.3 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7z",
+	cidades: "M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h3a1 1 0 0 1 1 1v11M2 21h20M8 7h2M8 11h2M8 15h2M12 7h0M12 11h0",
+	figurinhas: "M12 3a9 9 0 1 0 9 9M12 3v9h9M8 10h.01M16 14h.01M9 16c1 1.2 5 1.2 6 0",
+	games: "M6 9h12a4 4 0 0 1 4 4v1a3 3 0 0 1-5.4 1.8L15 14H9l-1.6 1.8A3 3 0 0 1 2 14v-1a4 4 0 0 1 4-4ZM7 12h.01M10 12h.01M16 11h.01M18 14h.01",
+	tecnologia: "M4 5h16v11H4zM2 20h20M9 20l1-4M15 20l-1-4",
+	programacao: "m8 8-4 4 4 4M16 8l4 4-4 4M13 5l-2 14",
+	design: "M12 19l7-7a4.2 4.2 0 0 0-6-6l-7 7v6zM18 13l-6-6M5 21h14",
+	marketing: "M3 11v3l4 1 2 6h2l-1.8-6.2L21 18V4L7 10H3zM7 10v5",
+	financas: "M4 20V10M10 20V4M16 20v-8M22 20H2",
+	investimentos: "M3 17l6-6 4 4 8-8M15 7h6v6",
+	cripto: "M12 2v20M8 6h7a3 3 0 0 1 0 6H8zM8 12h8a3 3 0 0 1 0 6H8z",
+	empreendedorismo: "M12 2l3 6 6 .9-4.4 4.2 1 6.1L12 16.4 6.4 19.2l1-6.1L3 8.9 9 8z",
+	educacao: "M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M22 9v5",
+	saude: "M12 21C7 16.5 3 13 3 8.8A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 2.8C21 13 17 16.5 12 21ZM7 12h4l1.5-3 2 5L16 12h1",
+	fitness: "M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11",
+	series: "M4 5h16v14H4zM4 9h16M8 5v14M16 5v14",
+	musica: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+	humor: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01",
+	esportes: "M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1",
+	animes: "M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z",
+	viagens: "M22 2 11 13M22 2l-7 20-4-9-9-4z",
+	culinaria: "M6 3v8M3 3v4a3 3 0 0 0 6 0V3M6 11v10M18 3c-2 0-3 3-3 6 0 2 1 3 3 3v9",
+	receitas: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5",
+	pets: "M11 10a5 5 0 0 1 5 5c0 3-2.2 5-5 5s-5-2-5-5a5 5 0 0 1 5-5ZM5 9a1.8 1.8 0 1 0 0-.01M9 5a1.8 1.8 0 1 0 0-.01M15 5a1.8 1.8 0 1 0 0-.01M19 9a1.8 1.8 0 1 0 0-.01",
+	moda: "M6 3h12l2 5-4 2v11H8V10L4 8zM9 3a3 3 0 0 0 6 0",
+	religiao: "M12 2v20M7 7h10",
+	eventos: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+	frases: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+	"redes-sociais": "M18 6a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 24a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2",
+	links: "M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7",
+	carros: "M5 16l1.5-6A2 2 0 0 1 8.4 8.5h7.2a2 2 0 0 1 1.9 1.5L19 16M5 16h14M5 16v4M19 16v4M7.5 13h.01M16.5 13h.01",
+	imobiliaria: "M3 21h18M5 21V8l7-5 7 5v13M10 21v-6h4v6",
+	noticias: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7",
+	politica: "M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M3 10l9-7 9 7z",
+};
+const icon = icons[slug] ?? "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z";
+---
+
+<li class:list={[extra && "p-cat-extra"]} data-categoria-item data-busca={label.toLowerCase()}>
+	<a href={`/categorias/${slug}`} class="p-tile">
+		<span class="p-tile-icon" aria-hidden="true">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={icon}/></svg>
+		</span>
+		<span>
+			<span class="p-tile-name" style="display:block">{label}</span>
+			{count !== null && count > 0 && <span class="p-tile-count" style="display:block">{count} {count === 1 ? "grupo ou canal" : "grupos e canais"}</span>}
+			{count === 0 && <span class="p-tile-count" style="display:block">Ainda sem grupos. Envie o primeiro</span>}
+		</span>
+		{chevron && (
+			<svg class="p-tile-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+		)}
+	</a>
+</li>
