@@ -25,7 +25,7 @@ if (editId) {
                 >
 {editGrupo ? "Editar grupo ou canal" : "Enviar grupo ou canal"}
                 </h1>
-                <p class="p-lead-sm">Divulgue grátis para quem está procurando. Cole o link de convite, confira a prévia e envie: o cadastro passa por revisão antes de aparecer no site.</p>
+                <p class="p-lead-sm">Preencha os dados e veja como o card vai aparecer. Depois do envio, ele fica salvo em Meus Grupos neste aparelho, aguardando revisão.</p>
             </div>
 
             <div
@@ -36,7 +36,7 @@ if (editId) {
                     id="preview-container"
 class="p-sticky" style="order:2"
                 >
-                    <p class="p-count" style="margin-bottom:10px">Prévia de como o grupo aparece</p>
+                    <p class="p-count" style="margin-bottom:10px">Prévia do card</p>
                     <article class="p-card">
                         <div class="p-card-top">
                             <span class="p-avatar" aria-hidden="true">
@@ -44,11 +44,11 @@ class="p-sticky" style="order:2"
                                 <img id="preview-img" onerror="this.remove()" src={editGrupo?.foto || undefined} alt="" width="48" height="48" style={editGrupo?.foto ? undefined : "display:none"} />
                             </span>
                             <div style="min-width:0;flex:1">
-                                <h3 class="p-card-title" id="preview-nome">{editGrupo?.nome || "Nome do grupo"}</h3>
+                                <h3 class="p-card-title" id="preview-nome">{editGrupo?.nome || "Nome do seu grupo"}</h3>
                                 <p class="p-card-meta"><span id="preview-tipo">Grupo</span> · <span id="preview-cat">Categoria</span></p>
                             </div>
                         </div>
-                        <p class="p-card-desc" id="preview-desc">{editGrupo?.descricao || "A descrição do seu grupo aparecerá aqui..."}</p>
+                        <p class="p-card-desc" id="preview-desc">{editGrupo?.descricao || "A descrição que você escrever aparece aqui, em até duas linhas no card."}</p>
                         <div class="p-card-foot">
                             <span class="p-save" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>
                             <span class="p-btn p-participar">Participar</span>
@@ -58,9 +58,10 @@ class="p-sticky" style="order:2"
                     <div class="p-panel" style="margin-top:16px">
                         <h2>Regras rápidas</h2>
                         <ul class="p-rules-list">
-                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Use um nome claro e uma descrição verdadeira do tema.</li>
-                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>O link de convite precisa estar ativo e público.</li>
-                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Sem spam, golpes ou conteúdo ilegal: o envio passa por revisão.</li>
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>O link precisa funcionar e ser do grupo enviado.</li>
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Nada de conteúdo adulto, golpe ou spam.</li>
+                            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Um envio por grupo; duplicados são removidos.</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>A revisão leva até 48 horas úteis.</li>
                         </ul>
                     </div>
                 </div>
@@ -83,16 +84,13 @@ style="order:1;min-width:0"
                         id="msg-sucesso"
                         class="p-panel hidden" style="text-align:center;padding-block:40px"
                     >
-                        <p
-                            id="success-text"
-                            style="font-size:20px;font-weight:700;margin-bottom:18px"
-                        >
-                            ✅ Recebido! Em breve estará no ar.
-                        </p>
+                        <span class="p-success-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                        <h2 class="section-title" id="success-text">Recebido</h2>
+                        <p class="p-count" style="margin:10px auto 18px;max-width:34em">Seu grupo entrou na fila de revisão e já está salvo em Meus Grupos neste aparelho, para você acompanhar.</p>
                         <a
-                            href="/"
-                            class="btn-primary"
-                            >Explorar Grupos</a
+                            href="/meus-grupos"
+                            class="p-btn"
+                            >Ver em Meus Grupos</a
                         >
                     </div>
 
@@ -108,21 +106,20 @@ style="order:1;min-width:0"
                             <h2
                                 class="section-title"
                             >
-                                Primeiro Passo
+                                Dados do grupo
                             </h2>
                             <p
                                 class="p-count" style="margin:8px 0 20px"
                             >
-                                Insira o link para preenchermos os dados
-                                automaticamente.
+                                Nome, categoria e descrição aparecem no card público. O link só abre quando a pessoa toca em Participar.
                             </p>
 
-                            <div class="space-y-6">
-                                <div>
+                            <div style="display:grid;gap:18px">
+                                <div class="p-field">
                                     <label
                                         for="link-verify"
-                                        class="mb-2 block text-sm font-semibold"
-                                        >Link do Grupo ou Canal</label
+
+                                        >Link de convite do WhatsApp</label
                                     >
                                     <input
                                         type="url"
@@ -138,7 +135,7 @@ style="order:1;min-width:0"
                                     id="btn-verify"
                                     class="p-btn" style="width:100%;min-height:50px"
                                 >
-                                    <span id="txt-verify">Validar Link</span>
+                                    <span id="txt-verify">Continuar</span>
                                     <svg
                                         xmlns="http://www.w3.org/2000/svg"
                                         class="h-6 w-6"
@@ -156,8 +153,7 @@ style="order:1;min-width:0"
                                 <p
                                     class="p-count" style="text-align:center;margin-top:14px"
                                 >
-                                    Segurança: Verificamos se o convite está
-                                    ativo antes de continuar.
+                                    No WhatsApp: dados do grupo, Convidar via link, Copiar link.
                                 </p>
                             </div>
                         </div>
@@ -172,8 +168,8 @@ style="order:1;min-width:0"
                             >
                                 {
                                     editId
-                                        ? "Editar Detalhes"
-                                        : "Quase lá! Complete os Dados"
+                                        ? "Editar dados do grupo"
+                                        : "Dados do grupo"
                                 }
                             </h2>
 
@@ -184,7 +180,7 @@ style="order:1;min-width:0"
                                         id="btn-back-step1"
                                         class="p-count" style="display:inline-flex;min-height:44px;align-items:center;font-weight:600;color:var(--accent-ink);margin-bottom:14px"
                                     >
-                                        ← Voltar e trocar link
+                                        ← Trocar link
                                     </button>
                                 )
                             }
@@ -199,10 +195,9 @@ style="order:1;min-width:0"
 
                                 {
                                     editId && (
-                                        <div>
-                                            <label class="mb-2 block text-sm font-semibold">
-                                                Link do Grupo
-                                            </label>
+                                        <div class="p-field">
+                                            <label >
+                                                Link de convite do WhatsApp</label>
                                             <input
                                                 type="url"
                                                 name="link"
@@ -229,31 +224,23 @@ style="order:1;min-width:0"
                                 <div
                                     style="display:grid;gap:20px"
                                 >
-                                    <div>
+                                    <div class="p-field">
                                         <label
-                                            class="mb-2 block text-sm font-semibold"
-                                            >Tipo de Link</label
-                                        >
-                                        <select
-                                            name="tipo"
-                                            id="final-tipo"
 
+                                            >É um grupo ou um canal?</label
                                         >
-                                            <option
-                                                value="grupo"
-                                                selected={editGrupo?.tipo ===
-                                                    "grupo"}>Grupo</option
-                                            >
-                                            <option
-                                                value="canal"
-                                                selected={editGrupo?.tipo ===
-                                                    "canal"}>Canal</option
-                                            >
+                                        <div class="p-type-grid" role="group" aria-label="Tipo">
+                                            <button type="button" class="p-type-btn" data-tipo-btn="grupo" aria-pressed={editGrupo?.tipo !== "canal" ? "true" : "false"}>Grupo<small>Todos conversam</small></button>
+                                            <button type="button" class="p-type-btn" data-tipo-btn="canal" aria-pressed={editGrupo?.tipo === "canal" ? "true" : "false"}>Canal<small>Só o admin publica</small></button>
+                                        </div>
+                                        <select name="tipo" id="final-tipo" class="hidden" aria-hidden="true" tabindex="-1">
+                                            <option value="grupo" selected={editGrupo?.tipo !== "canal"}>Grupo</option>
+                                            <option value="canal" selected={editGrupo?.tipo === "canal"}>Canal</option>
                                         </select>
                                     </div>
-                                    <div>
+                                    <div class="p-field">
                                         <label
-                                            class="mb-2 block text-sm font-semibold"
+
                                             >Categoria</label
                                         >
                                         <select
@@ -285,32 +272,32 @@ style="order:1;min-width:0"
                                     </div>
                                 </div>
 
-                                <div>
+                                <div class="p-field">
                                     <label
-                                        class="mb-2 block text-sm font-semibold"
-                                        >Nome Exibido</label
+
+                                        >Nome do grupo</label
                                     >
                                     <input
                                         type="text"
                                         name="nome"
                                         id="final-nome"
-                                        required
+                                        required maxlength="60" placeholder="Exemplo: Achadinhos da Ana, ofertas todo dia"
 
                                         value={editGrupo?.nome || ""}
                                     />
                                 </div>
 
-                                <div>
+                                <div class="p-field">
                                     <label
-                                        class="mb-2 block text-sm font-semibold"
-                                        >Descrição Curta</label
+
+                                        >Descrição curta</label
                                     >
                                     <textarea
                                         name="descricao"
                                         id="final-desc"
                                         rows="3"
                                         required
-                                        placeholder="Ex: O melhor grupo para colecionadores de moedas!"
+                                        placeholder="O que as pessoas vão encontrar? Com que frequência você publica? Quais são as regras?" maxlength="160"
 
                                         >{editGrupo?.descricao || ""}
                                     </textarea>
@@ -320,9 +307,8 @@ style="order:1;min-width:0"
                                     style="border:1px solid var(--line);border-radius:12px;padding:16px"
                                 >
                                     <label
-                                        class="mb-2 block text-sm font-semibold"
-                                        >Quais são as regras? (Toque para
-                                        ativar)</label
+
+                                        >Regras do grupo</label
                                     >
                                     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
                                         {
@@ -366,15 +352,15 @@ style="order:1;min-width:0"
                                     <textarea
                                         name="regras_extras"
                                         rows="2"
-                                        placeholder="Outras regras (uma por linha)..."
+                                        placeholder="Outras regras, uma por linha"
 
                                     ></textarea>
                                 </div>
 
-                                <div>
+                                <div class="p-field">
                                     <label
-                                        class="mb-2 block text-sm font-semibold"
-                                        >E-mail para Receber Avisos</label
+
+                                        >E-mail para avisos (opcional)</label
                                     >
                                     <input
                                         type="email"
@@ -393,14 +379,14 @@ style="order:1;min-width:0"
                                     {
                                         editId
                                             ? "Salvar Alterações"
-                                            : "Publicar Agora"
+                                            : "Enviar para revisão"
                                     }
                                 </button>
 
                                 <p
                                     class="p-count" style="text-align:center;margin-top:14px"
                                 >
-                                    Ao publicar, você concorda com nossos
+                                    Grátis. Grupos fora das regras não são publicados. Ao enviar, você concorda com os
                                     <a href="/termos-de-uso" style="font-weight:600;color:var(--accent-ink)">termos de uso</a>
                                     e
                                     <a href="/politica-de-privacidade" style="font-weight:600;color:var(--accent-ink)">política de privacidade</a>.
@@ -526,7 +512,7 @@ style="order:1;min-width:0"
                     msgErro.classList.remove("hidden");
                 } finally {
                     btnVerify.disabled = false;
-                    if (txtVerify) txtVerify.textContent = "Validar Link";
+                    if (txtVerify) txtVerify.textContent = "Continuar";
                 }
             };
         }
@@ -603,7 +589,7 @@ style="order:1;min-width:0"
                     btn.disabled = false;
                     btn.textContent = editId
                         ? "Salvar Alterações"
-                        : "Publicar Agora";
+                        : "Enviar para revisão";
                     window.scrollTo({ top: 0, behavior: "smooth" });
                     return;
                 }
@@ -683,9 +669,7 @@ style="order:1;min-width:0"
                         "Erro ao salvar seu grupo. Tente novamente.";
                     msgErro.classList.remove("hidden");
                     btn.disabled = false;
-                    btn.textContent = editId
-                        ? "Tentar Novamente"
-                        : "Finalizar Cadastro";
+                    btn.textContent = editId ? "Tentar novamente" : "Enviar para revisão";
                 }
             };
         }
